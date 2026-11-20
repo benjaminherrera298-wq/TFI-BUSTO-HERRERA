@@ -1,0 +1,1196 @@
+{
+  "scope": "Resultados históricos de Chrome con Playwright y datos ficticios. Las rutas source identifican carpetas temporales retiradas; no son dependencias actuales.",
+  "runs": [
+    {
+      "label": "Servicios: acceso",
+      "source": ".migration-final/stage4/access-results.json",
+      "sourceSha256": "47d60c8c2eb810891631f53d40a4239b8779ebc6d9246b65518e07a2dc80e3f9",
+      "result": {
+        "date": "2026-11-20T20:58:49.798Z",
+        "browser": "157.0.8103.80",
+        "results": [
+          {
+            "name": "Login: demo, contraseña, validación y correo recordado",
+            "status": "PASS",
+            "evidence": {
+              "demo": true,
+              "passwordVisibility": true,
+              "invalidLoginWithoutWrite": true,
+              "remember": true
+            }
+          },
+          {
+            "name": "Shell, tema y cuenta: admin",
+            "status": "PASS",
+            "evidence": {
+              "permitted": [
+                "home",
+                "pets",
+                "vets",
+                "agenda",
+                "schedules",
+                "products",
+                "waitingRoom",
+                "users",
+                "settings"
+              ],
+              "theme": true,
+              "account": true
+            }
+          },
+          {
+            "name": "Inicio y búsqueda global sin pérdida de foco: admin",
+            "status": "PASS",
+            "evidence": {
+              "focus": true,
+              "jsonSearch": true,
+              "profileNavigation": true,
+              "waiting": 2
+            }
+          },
+          {
+            "name": "Shell, tema y cuenta: super",
+            "status": "PASS",
+            "evidence": {
+              "permitted": [
+                "home",
+                "pets",
+                "owners",
+                "vets",
+                "agenda",
+                "schedules",
+                "services",
+                "products",
+                "notifications",
+                "reminders",
+                "waitingRoom",
+                "dailyHistory",
+                "users",
+                "settings"
+              ],
+              "theme": true,
+              "account": true
+            }
+          },
+          {
+            "name": "Inicio y búsqueda global sin pérdida de foco: super",
+            "status": "PASS",
+            "evidence": {
+              "focus": true,
+              "jsonSearch": true,
+              "profileNavigation": true,
+              "waiting": 2
+            }
+          },
+          {
+            "name": "Shell, tema y cuenta: vet",
+            "status": "PASS",
+            "evidence": {
+              "permitted": [
+                "home",
+                "pets",
+                "agenda",
+                "dailyHistory",
+                "notifications"
+              ],
+              "theme": true,
+              "account": true
+            }
+          },
+          {
+            "name": "Inicio y búsqueda global sin pérdida de foco: vet",
+            "status": "PASS",
+            "evidence": {
+              "focus": true,
+              "jsonSearch": true,
+              "profileNavigation": true,
+              "waiting": 2
+            }
+          },
+          {
+            "name": "Shell, tema y cuenta: owner",
+            "status": "PASS",
+            "evidence": {
+              "permitted": [
+                "pets",
+                "agenda",
+                "schedules",
+                "products",
+                "notices",
+                "reminders"
+              ],
+              "theme": true,
+              "account": true
+            }
+          },
+          {
+            "name": "Recuperación completa con validaciones y un solo guardado",
+            "status": "PASS",
+            "evidence": {
+              "contact": true,
+              "code": true,
+              "passwordConfirmation": true,
+              "singleWrite": true
+            }
+          }
+        ],
+        "comparisons": [],
+        "exceptions": [],
+        "warnings": [],
+        "consoleErrors": [
+          {
+            "label": "login",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "location": {
+              "url": "http://127.0.0.1:5193/favicon.ico",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "Servicios: personas y mascotas",
+      "source": ".migration-final/stage4/people-evidence/functional-results.json",
+      "sourceSha256": "6e3ab00633b942b36c9fdc971e1543aa3f96afd4677573d2b203da1d8bb266ec",
+      "result": {
+        "date": "2026-11-20T20:57:34.977Z",
+        "browser": "157.0.8103.80",
+        "current": "http://127.0.0.1:5193",
+        "baseline": "http://127.0.0.1:5194",
+        "results": [
+          {
+            "name": "Perfil, pestañas y permisos: admin",
+            "status": "PASS",
+            "evidence": {
+              "role": "admin",
+              "records": 3,
+              "filteredVaccines": 1,
+              "unmounted": true
+            }
+          },
+          {
+            "name": "Perfil, pestañas y permisos: super",
+            "status": "PASS",
+            "evidence": {
+              "role": "super",
+              "records": 3,
+              "filteredVaccines": 1,
+              "unmounted": true
+            }
+          },
+          {
+            "name": "Perfil, pestañas y permisos: vet",
+            "status": "PASS",
+            "evidence": {
+              "role": "vet",
+              "records": 3,
+              "filteredVaccines": 1,
+              "unmounted": true
+            }
+          },
+          {
+            "name": "Perfil, pestañas y permisos: owner",
+            "status": "PASS",
+            "evidence": {
+              "role": "owner",
+              "records": 2,
+              "filteredVaccines": 1,
+              "unmounted": true
+            }
+          },
+          {
+            "name": "Guardar formulario real: pets",
+            "status": "PASS",
+            "evidence": {
+              "collection": "pets",
+              "added": 1,
+              "writes": 1,
+              "singleDialog": true
+            }
+          },
+          {
+            "name": "Guardar formulario real: owners",
+            "status": "PASS",
+            "evidence": {
+              "collection": "owners",
+              "added": 1,
+              "writes": 1,
+              "singleDialog": true
+            }
+          },
+          {
+            "name": "Guardar formulario real: vets",
+            "status": "PASS",
+            "evidence": {
+              "collection": "vets",
+              "added": 1,
+              "writes": 1,
+              "singleDialog": true
+            }
+          },
+          {
+            "name": "Guardar formulario real: services",
+            "status": "PASS",
+            "evidence": {
+              "collection": "services",
+              "added": 1,
+              "writes": 1,
+              "singleDialog": true
+            }
+          },
+          {
+            "name": "Guardar formulario real: schedules",
+            "status": "PASS",
+            "evidence": {
+              "collection": "schedules",
+              "added": 1,
+              "writes": 1,
+              "singleDialog": true
+            }
+          },
+          {
+            "name": "Guardar formulario real: products",
+            "status": "PASS",
+            "evidence": {
+              "collection": "products",
+              "added": 1,
+              "writes": 1,
+              "singleDialog": true
+            }
+          },
+          {
+            "name": "Guardar formulario real: notices",
+            "status": "PASS",
+            "evidence": {
+              "collection": "notices",
+              "added": 1,
+              "writes": 1,
+              "singleDialog": true
+            }
+          },
+          {
+            "name": "Guardar formulario real: users",
+            "status": "PASS",
+            "evidence": {
+              "collection": "users",
+              "added": 1,
+              "writes": 1,
+              "singleDialog": true
+            }
+          },
+          {
+            "name": "Guardar formulario real: reminders",
+            "status": "PASS",
+            "evidence": {
+              "collection": "reminders",
+              "added": 1,
+              "writes": 1,
+              "singleDialog": true
+            }
+          },
+          {
+            "name": "Edición, validaciones, saneo y reapertura sin borradores cancelados",
+            "status": "PASS",
+            "evidence": {
+              "cancelReset": true,
+              "negativeWeightRejected": true,
+              "businessValidation": true,
+              "editSaved": true,
+              "inputSanitization": true
+            }
+          },
+          {
+            "name": "Vínculos reactivos por rol y contraseña de edición",
+            "status": "PASS",
+            "evidence": {
+              "roleLinksReactive": true,
+              "passwordBlank": true
+            }
+          },
+          {
+            "name": "Galería Vue conserva foto, selección, restauración y carga real",
+            "status": "PASS",
+            "evidence": {
+              "gallery": 20,
+              "photoPreserved": true,
+              "restore": true,
+              "upload": true,
+              "singleWrites": true
+            }
+          },
+          {
+            "name": "Perfiles de propietarios y profesionales conservan relaciones y permisos",
+            "status": "PASS",
+            "evidence": {
+              "linkedPetsIncludeInactive": true,
+              "ownerEdit": true,
+              "foreignWritesDenied": true,
+              "vetServicesAndSchedule": true
+            }
+          },
+          {
+            "name": "El perfil Vue recibe cambios ficticios de otra pestaña mediante storage",
+            "status": "PASS",
+            "evidence": {
+              "storageEvent": true,
+              "petName": true,
+              "clinicalRecord": true,
+              "ownerAddress": true
+            }
+          },
+          {
+            "name": "Código y escaneo simulado conservan ingresos y rechazo de duplicados",
+            "status": "PASS",
+            "evidence": {
+              "codeLookup": true,
+              "reasonSaved": true,
+              "singleEntry": true,
+              "duplicateBlocked": true,
+              "reasonEdited": true
+            }
+          },
+          {
+            "name": "QR, descarga, vista pública e impresión conservan identificadores",
+            "status": "PASS",
+            "evidence": {
+              "simulated": true,
+              "download": true,
+              "printCalled": true,
+              "publicPrivacy": true,
+              "hash": "#qr=qa-qr-1"
+            }
+          },
+          {
+            "name": "Impresión clínica conserva filtro, privacidad y CSS de impresión",
+            "status": "PASS",
+            "evidence": {
+              "vaccineOnly": true,
+              "privateHidden": true,
+              "printFunctionCalled": true,
+              "printCss": true
+            }
+          },
+          {
+            "name": "Sin excepciones JavaScript ni advertencias Vue inesperadas",
+            "status": "PASS",
+            "evidence": {
+              "exceptions": 0,
+              "warnings": 0,
+              "httpObservations": [
+                {
+                  "label": "admin",
+                  "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+                  "url": "http://127.0.0.1:5193/favicon.ico"
+                }
+              ]
+            }
+          }
+        ],
+        "exceptions": [],
+        "warnings": [],
+        "consoleErrors": [
+          {
+            "label": "admin",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5193/favicon.ico"
+          }
+        ]
+      }
+    },
+    {
+      "label": "Servicios: clínica y cobros",
+      "source": ".migration-final/stage4/clinical-evidence/results.json",
+      "sourceSha256": "0be6c78ee07c5a5c15689f2ca7189c55e4fee2b3a9c46d145d3b3b4cb6c7972f",
+      "result": {
+        "date": "2026-11-20T20:56:35.208Z",
+        "browser": "157.0.8103.80",
+        "current": "http://127.0.0.1:5193",
+        "baseline": "http://127.0.0.1:5194",
+        "results": [
+          {
+            "name": "Atender, filtrar y conservar el borrador al alternar historial/formulario",
+            "status": "PASS",
+            "evidence": {
+              "history": true,
+              "filter": true,
+              "vaccineMode": true,
+              "retainedDraft": true
+            }
+          },
+          {
+            "name": "Agregar/quitar medicamentos y rechazar peso inválido sin guardar",
+            "status": "PASS",
+            "evidence": {
+              "addRemove": true,
+              "invalidWeightRejected": true,
+              "writes": 0
+            }
+          },
+          {
+            "name": "Guardar consulta crea una sola atención, ticket y recordatorio vinculados",
+            "status": "PASS",
+            "evidence": {
+              "clinicalId": "c5de9e47-0561-4944-a39d-4acf6e12a5cb",
+              "oneWrite": true,
+              "relations": true,
+              "reminder": true
+            }
+          },
+          {
+            "name": "Editar atención actualiza el registro y conserva su ticket",
+            "status": "PASS",
+            "evidence": {
+              "sameRecord": true,
+              "sameTicket": true,
+              "oneWrite": true
+            }
+          },
+          {
+            "name": "Registrar vacuna desde la espera mantiene los datos clínicos y ticket automático",
+            "status": "PASS",
+            "evidence": {
+              "vaccineFields": true,
+              "ticket": true,
+              "oneWrite": true
+            }
+          },
+          {
+            "name": "Registro clínico manual y perfil conservan su formulario y datos",
+            "status": "PASS",
+            "evidence": {
+              "manualClinical": true,
+              "oneWrite": true
+            }
+          },
+          {
+            "name": "Cobro reactivo, rechazo de importes negativos y guardado único",
+            "status": "PASS",
+            "evidence": {
+              "computedTotal": true,
+              "invalidPriceRejected": true,
+              "oneWrite": true,
+              "snapshot": true
+            }
+          },
+          {
+            "name": "Comprobante, evento de impresión único y PDF de prueba",
+            "status": "PASS",
+            "evidence": {
+              "singlePrint": true,
+              "visibleReceiptInPrint": true,
+              "hiddenControls": true,
+              "pdfBytes": 57629
+            }
+          },
+          {
+            "name": "Propietario ve historia compartida y conserva imprimir historia",
+            "status": "PASS",
+            "evidence": {
+              "sharedOnly": true,
+              "printControl": true
+            }
+          },
+          {
+            "name": "Superadministrador conserva el acceso a atender desde la sala de espera",
+            "status": "PASS",
+            "evidence": {
+              "superadminAccess": true,
+              "oneClaimWrite": true
+            }
+          },
+          {
+            "name": "Sin excepciones JavaScript ni avisos Vue",
+            "status": "PASS",
+            "evidence": {
+              "exceptions": 0,
+              "warnings": 0,
+              "existingFavicon": [
+                {
+                  "label": "vet-flow",
+                  "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+                  "url": "http://127.0.0.1:5193/favicon.ico"
+                }
+              ]
+            }
+          }
+        ],
+        "exceptions": [],
+        "warnings": [],
+        "consoleErrors": [
+          {
+            "label": "vet-flow",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5193/favicon.ico"
+          }
+        ]
+      }
+    },
+    {
+      "label": "Servicios: agenda y administración",
+      "source": ".migration-final/stage4/operations-results.json",
+      "sourceSha256": "7f8d6446d2932b61a886c3c9fdd55da14f32d739611acd603b3969a122bfab87",
+      "result": {
+        "date": "2026-11-20T20:57:48.167Z",
+        "referenceDay": "2026-11-20",
+        "browser": "157.0.8103.80",
+        "baselineOnly": false,
+        "results": [
+          {
+            "name": "Agenda personal: navegación, vistas y separación de cuentas admin",
+            "status": "PASS",
+            "evidence": {
+              "role": "admin",
+              "month42": true,
+              "week7": true,
+              "day": true,
+              "dateAndNavigation": true,
+              "foreignWrites": 0
+            }
+          },
+          {
+            "name": "Agenda personal: alta, edición, completar, eliminar y storage admin",
+            "status": "PASS",
+            "evidence": {
+              "role": "admin",
+              "create": true,
+              "edit": true,
+              "toggle": true,
+              "delete": true,
+              "confirmCancel": true,
+              "singleWrite": true,
+              "storage": true
+            }
+          },
+          {
+            "name": "Agenda personal: navegación, vistas y separación de cuentas super",
+            "status": "PASS",
+            "evidence": {
+              "role": "super",
+              "month42": true,
+              "week7": true,
+              "day": true,
+              "dateAndNavigation": true,
+              "foreignWrites": 0
+            }
+          },
+          {
+            "name": "Agenda personal: alta, edición, completar, eliminar y storage super",
+            "status": "PASS",
+            "evidence": {
+              "role": "super",
+              "create": true,
+              "edit": true,
+              "toggle": true,
+              "delete": true,
+              "confirmCancel": true,
+              "singleWrite": true,
+              "storage": true
+            }
+          },
+          {
+            "name": "Agenda personal: navegación, vistas y separación de cuentas vet",
+            "status": "PASS",
+            "evidence": {
+              "role": "vet",
+              "month42": true,
+              "week7": true,
+              "day": true,
+              "dateAndNavigation": true,
+              "foreignWrites": 0
+            }
+          },
+          {
+            "name": "Agenda personal: alta, edición, completar, eliminar y storage vet",
+            "status": "PASS",
+            "evidence": {
+              "role": "vet",
+              "create": true,
+              "edit": true,
+              "toggle": true,
+              "delete": true,
+              "confirmCancel": true,
+              "singleWrite": true,
+              "storage": true
+            }
+          },
+          {
+            "name": "Calendario del propietario: cuidados, colores, navegación y permisos",
+            "status": "PASS",
+            "evidence": {
+              "cells": 42,
+              "categories": 6,
+              "ownerControlsOnly": true,
+              "monthNavigation": true,
+              "foreignWrites": 0
+            }
+          },
+          {
+            "name": "Propietario: crear, editar y eliminar cuidado con formulario anterior",
+            "status": "PASS",
+            "evidence": {
+              "create": true,
+              "edit": true,
+              "delete": true,
+              "activeOwnPetsOnly": true,
+              "singleWrites": true,
+              "readOnlyReminderList": true,
+              "storage": true
+            }
+          },
+          {
+            "name": "Horarios: búsqueda, páginas, alta, edición, estado y consulta del propietario",
+            "status": "PASS",
+            "evidence": {
+              "search": true,
+              "pagination": true,
+              "create": true,
+              "edit": true,
+              "toggle": true,
+              "ownerClippedSpecialHours": true
+            }
+          },
+          {
+            "name": "Administrador: cuentas de propietario y permisos del selector de rol",
+            "status": "PASS",
+            "evidence": {
+              "roles": [
+                "owner",
+                "vet"
+              ],
+              "profileInputs": true,
+              "create": true,
+              "relationshipPreserved": true
+            }
+          },
+          {
+            "name": "Servicios: alta con profesionales, edición y estado",
+            "status": "PASS",
+            "evidence": {
+              "create": true,
+              "assignedVet": true,
+              "edit": true,
+              "toggle": true,
+              "statusFilter": true
+            }
+          },
+          {
+            "name": "Superadministrador: cuenta administrativa, edición y restablecimiento",
+            "status": "PASS",
+            "evidence": {
+              "roles": [
+                "admin",
+                "vet",
+                "owner"
+              ],
+              "createAdmin": true,
+              "edit": true,
+              "passwordValidation": true,
+              "reset": true
+            }
+          },
+          {
+            "name": "Configuración: guardado, datos compartidos y Avisos integrado",
+            "status": "PASS",
+            "evidence": {
+              "singleWrite": true,
+              "sharedConfig": true,
+              "noticesIntegrated": true
+            }
+          },
+          {
+            "name": "Notificaciones: alcance por cuenta, lectura y marcar todas",
+            "status": "PASS",
+            "evidence": {
+              "scope": true,
+              "preexistingTurnFilter": true,
+              "read": true,
+              "readAll": true,
+              "singleWrites": true
+            }
+          }
+        ],
+        "comparisons": [],
+        "exceptions": [],
+        "warnings": [],
+        "consoleErrors": [
+          {
+            "label": "admin-agenda",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "location": {
+              "url": "http://127.0.0.1:5193/favicon.ico",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "Correcciones: acceso, formularios y sincronización",
+      "source": ".migration-final/stage5/browser-results.json",
+      "sourceSha256": "546657f3adea0e4d1b8351d7e019dc33fb6526eff1d84667fcd6dd4940e8d344",
+      "result": {
+        "browser": "157.0.8103.80",
+        "results": [
+          {
+            "name": "Acceso y navegación de admin",
+            "status": "PASS",
+            "evidence": {
+              "invalidLoginRejected": true,
+              "role": "admin",
+              "petVisibility": true,
+              "favicon": 200
+            }
+          },
+          {
+            "name": "Acceso y navegación de super",
+            "status": "PASS",
+            "evidence": {
+              "invalidLoginRejected": true,
+              "role": "super",
+              "petVisibility": true,
+              "favicon": 200
+            }
+          },
+          {
+            "name": "Acceso y navegación de vet",
+            "status": "PASS",
+            "evidence": {
+              "invalidLoginRejected": true,
+              "role": "vet",
+              "petVisibility": true,
+              "favicon": 200
+            }
+          },
+          {
+            "name": "Acceso y navegación de owner",
+            "status": "PASS",
+            "evidence": {
+              "invalidLoginRejected": true,
+              "role": "owner",
+              "petVisibility": true,
+              "favicon": 200
+            }
+          },
+          {
+            "name": "Aviso inválido informa dentro del modal y conserva el error de Configuración",
+            "status": "PASS",
+            "evidence": {
+              "scopedError": true,
+              "invalidWrites": 0,
+              "validWrites": 1
+            }
+          },
+          {
+            "name": "Configuración informa su propio error sin modificar datos",
+            "status": "PASS",
+            "evidence": {
+              "scopedError": true,
+              "invalidWrites": 0
+            }
+          },
+          {
+            "name": "Restablecimiento valida en el modal sin escribir en Configuración",
+            "status": "PASS",
+            "evidence": {
+              "scopedError": true,
+              "invalidWrites": 0,
+              "validWrites": 1
+            }
+          },
+          {
+            "name": "Alta de propietario y mascota mantiene vínculo y guardado único",
+            "status": "PASS",
+            "evidence": {
+              "validation": true,
+              "ownerAndPet": true,
+              "relations": true,
+              "oneWritePerSave": true
+            }
+          },
+          {
+            "name": "Agenda en fin de febrero bisiesto conserva errores, fechas y persistencia",
+            "status": "PASS",
+            "evidence": {
+              "leapDay": true,
+              "monthChange": true,
+              "scopedError": true,
+              "reload": true
+            }
+          },
+          {
+            "name": "Cuidados rechaza mascota ajena y guarda únicamente el recordatorio permitido",
+            "status": "PASS",
+            "evidence": {
+              "ownership": true,
+              "invalidWrites": 0,
+              "validWrites": 1
+            }
+          },
+          {
+            "name": "Sincronización revoca acceso y cierra diálogo de owner",
+            "status": "PASS",
+            "evidence": {
+              "crossTab": true,
+              "closedSession": true,
+              "closedDialog": true
+            }
+          },
+          {
+            "name": "Sincronización revoca acceso y cierra diálogo de vet",
+            "status": "PASS",
+            "evidence": {
+              "crossTab": true,
+              "closedSession": true,
+              "closedDialog": true
+            }
+          },
+          {
+            "name": "Sincronización revoca acceso y cierra diálogo de admin",
+            "status": "PASS",
+            "evidence": {
+              "crossTab": true,
+              "closedSession": true,
+              "closedDialog": true
+            }
+          },
+          {
+            "name": "Página exclusiva del veterinario cierra sesión si cambia el rol",
+            "status": "PASS",
+            "evidence": {
+              "lockedRole": true,
+              "crossTab": true
+            }
+          },
+          {
+            "name": "Recuperación conserva sus validaciones y vuelve al acceso",
+            "status": "PASS",
+            "evidence": {
+              "contact": true,
+              "code": true,
+              "password": true,
+              "oneWrite": true
+            }
+          },
+          {
+            "name": "Sin errores JavaScript, advertencias Vue ni recursos faltantes",
+            "status": "PASS",
+            "evidence": {
+              "exceptions": 0,
+              "warnings": 0,
+              "resourceErrors": 0
+            }
+          }
+        ],
+        "exceptions": [],
+        "warnings": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "label": "Correcciones: clínica y cobros",
+      "source": ".migration-final/stage5/clinical-evidence/results.json",
+      "sourceSha256": "5ad5212041babff7d4e137b1d69e92dbf414906368527342b07f308879cba783",
+      "result": {
+        "date": "2026-11-20T21:14:22.510Z",
+        "browser": "157.0.8103.80",
+        "current": "http://127.0.0.1:5195",
+        "baseline": "http://127.0.0.1:5202",
+        "results": [
+          {
+            "name": "Atender, filtrar y conservar el borrador al alternar historial/formulario",
+            "status": "PASS",
+            "evidence": {
+              "history": true,
+              "filter": true,
+              "vaccineMode": true,
+              "retainedDraft": true
+            }
+          },
+          {
+            "name": "Agregar/quitar medicamentos y rechazar peso inválido sin guardar",
+            "status": "PASS",
+            "evidence": {
+              "addRemove": true,
+              "invalidWeightRejected": true,
+              "writes": 0
+            }
+          },
+          {
+            "name": "Guardar consulta crea una sola atención, ticket y recordatorio vinculados",
+            "status": "PASS",
+            "evidence": {
+              "clinicalId": "b62c3f38-d385-4fae-bb82-88ff223723a6",
+              "oneWrite": true,
+              "relations": true,
+              "reminder": true
+            }
+          },
+          {
+            "name": "Editar atención actualiza el registro y conserva su ticket",
+            "status": "PASS",
+            "evidence": {
+              "sameRecord": true,
+              "sameTicket": true,
+              "oneWrite": true
+            }
+          },
+          {
+            "name": "Registrar vacuna desde la espera mantiene los datos clínicos y ticket automático",
+            "status": "PASS",
+            "evidence": {
+              "vaccineFields": true,
+              "ticket": true,
+              "oneWrite": true
+            }
+          },
+          {
+            "name": "Registro clínico manual y perfil conservan su formulario y datos",
+            "status": "PASS",
+            "evidence": {
+              "manualClinical": true,
+              "oneWrite": true
+            }
+          },
+          {
+            "name": "Cobro reactivo, rechazo de importes negativos y guardado único",
+            "status": "PASS",
+            "evidence": {
+              "computedTotal": true,
+              "invalidPriceRejected": true,
+              "oneWrite": true,
+              "snapshot": true
+            }
+          },
+          {
+            "name": "Comprobante, evento de impresión único y PDF de prueba",
+            "status": "PASS",
+            "evidence": {
+              "singlePrint": true,
+              "visibleReceiptInPrint": true,
+              "hiddenControls": true,
+              "pdfBytes": 57578
+            }
+          },
+          {
+            "name": "Propietario ve historia compartida y conserva imprimir historia",
+            "status": "PASS",
+            "evidence": {
+              "sharedOnly": true,
+              "printControl": true
+            }
+          },
+          {
+            "name": "Superadministrador conserva el acceso a atender desde la sala de espera",
+            "status": "PASS",
+            "evidence": {
+              "superadminAccess": true,
+              "oneClaimWrite": true
+            }
+          },
+          {
+            "name": "Sin excepciones JavaScript ni avisos Vue",
+            "status": "PASS",
+            "evidence": {
+              "exceptions": 0,
+              "warnings": 0,
+              "existingFavicon": []
+            }
+          }
+        ],
+        "exceptions": [],
+        "warnings": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "label": "Migración: cuatro roles y navegación",
+      "source": ".migration-final/final-smoke-results.json",
+      "sourceSha256": "7a9bcd1f365c325cfe0f5ff1fd08ef7ae230f565481a7013e862691c44392f39",
+      "result": {
+        "date": "2026-11-20T20:24:03.168Z",
+        "browser": "157.0.8103.80",
+        "results": [
+          {
+            "role": "admin",
+            "routes": [
+              [
+                "home",
+                "HomeView"
+              ],
+              [
+                "pets",
+                "PetsView"
+              ],
+              [
+                "vets",
+                "VeterinariansView"
+              ],
+              [
+                "agenda",
+                "PersonalAgendaView"
+              ],
+              [
+                "schedules",
+                "SchedulesView"
+              ],
+              [
+                "products",
+                "CatalogView"
+              ],
+              [
+                "waitingRoom",
+                "WaitingRoomView"
+              ],
+              [
+                "users",
+                "UsersView"
+              ],
+              [
+                "settings",
+                "SettingsView"
+              ]
+            ],
+            "profile": true,
+            "modalReset": true,
+            "logout": true
+          },
+          {
+            "role": "superadmin",
+            "routes": [
+              [
+                "home",
+                "HomeView"
+              ],
+              [
+                "pets",
+                "PetsView"
+              ],
+              [
+                "owners",
+                "OwnersView"
+              ],
+              [
+                "vets",
+                "VeterinariansView"
+              ],
+              [
+                "agenda",
+                "PersonalAgendaView"
+              ],
+              [
+                "schedules",
+                "SchedulesView"
+              ],
+              [
+                "services",
+                "ServicesView"
+              ],
+              [
+                "products",
+                "CatalogView"
+              ],
+              [
+                "notifications",
+                "NotificationsView"
+              ],
+              [
+                "reminders",
+                "RemindersView"
+              ],
+              [
+                "waitingRoom",
+                "WaitingRoomView"
+              ],
+              [
+                "dailyHistory",
+                "DailyHistoryView"
+              ],
+              [
+                "users",
+                "UsersView"
+              ],
+              [
+                "settings",
+                "SettingsView"
+              ]
+            ],
+            "profile": true,
+            "modalReset": true,
+            "logout": true
+          },
+          {
+            "role": "vet",
+            "routes": [
+              [
+                "home",
+                "HomeView"
+              ],
+              [
+                "pets",
+                "PetsView"
+              ],
+              [
+                "agenda",
+                "PersonalAgendaView"
+              ],
+              [
+                "dailyHistory",
+                "DailyHistoryView"
+              ],
+              [
+                "notifications",
+                "NotificationsView"
+              ]
+            ],
+            "profile": true,
+            "modalReset": false,
+            "logout": true
+          },
+          {
+            "role": "owner",
+            "routes": [
+              [
+                "pets",
+                "PetsView"
+              ],
+              [
+                "agenda",
+                "OwnerAgendaView"
+              ],
+              [
+                "schedules",
+                "OwnerSchedulesView"
+              ],
+              [
+                "products",
+                "CatalogView"
+              ],
+              [
+                "notices",
+                "NoticesView"
+              ],
+              [
+                "reminders",
+                "RemindersView"
+              ]
+            ],
+            "profile": true,
+            "modalReset": false,
+            "logout": true
+          }
+        ],
+        "exceptions": [],
+        "warnings": [],
+        "errors": [
+          {
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5193/favicon.ico"
+          }
+        ]
+      }
+    }
+  ]
+}

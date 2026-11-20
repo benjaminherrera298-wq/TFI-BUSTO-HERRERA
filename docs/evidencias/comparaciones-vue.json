@@ -1,0 +1,965 @@
+{
+  "scope": "Resultados históricos de comparación de las primeras vistas Vue. Las observaciones corresponden a esa ejecución y no al estado actual.",
+  "runs": [
+    {
+      "label": "Catálogo",
+      "source": ".visual-catalog-3a/results.json",
+      "sourceSha256": "efa1a5d127015f6514de630e2dab07ec9e973669abce63fe3bad74ddd57dea4b",
+      "result": {
+        "startedAt": "2026-11-19T16:31:23.729Z",
+        "finishedAt": "2026-11-19T16:31:37.313Z",
+        "browser": "157.0.8103.79",
+        "environment": "Chrome headless real, contextos nuevos sin storageState, datos ficticios",
+        "baselineCommit": "f069d0807ef204917e3cd73b6adc49e8856a6f24",
+        "results": [
+          {
+            "name": "Carga de Catálogo, productos, imagen y SVG en Chrome real",
+            "status": "PASS",
+            "evidence": {
+              "cards": 3,
+              "photo": true,
+              "fallbackSvg": 2
+            }
+          },
+          {
+            "name": "Búsqueda por teclado conserva foco, cursor y nodo",
+            "status": "PASS",
+            "evidence": {
+              "keys": "ali, Home, ArrowRight, x, Backspace",
+              "preserved": true
+            }
+          },
+          {
+            "name": "Búsqueda JSON, categoría visible y mensaje sin resultados",
+            "status": "PASS",
+            "evidence": {
+              "searchIncludesInternalField": true,
+              "category": true,
+              "empty": true
+            }
+          },
+          {
+            "name": "Administrador crea un producto con una sola apertura y un solo guardado",
+            "status": "PASS",
+            "evidence": {
+              "added": 1,
+              "dialogs": 1,
+              "writes": 1
+            }
+          },
+          {
+            "name": "Administrador edita sin duplicar el producto ni el evento",
+            "status": "PASS",
+            "evidence": {
+              "records": 4,
+              "writes": 1,
+              "updated": true
+            }
+          },
+          {
+            "name": "Administrador desactiva y reactiva con confirmación única",
+            "status": "PASS",
+            "evidence": {
+              "deactivated": true,
+              "reactivated": true,
+              "confirmationRequired": true
+            }
+          },
+          {
+            "name": "Navegación repetida desmonta la instancia y permite regresar sin duplicados",
+            "status": "PASS",
+            "evidence": {
+              "roundTrips": 3,
+              "unmounted": true,
+              "duplicateInputs": 0
+            }
+          },
+          {
+            "name": "Otra pestaña del contexto ficticio actualiza el catálogo mediante storage",
+            "status": "PASS",
+            "evidence": {
+              "updatedInOtherPage": true
+            }
+          },
+          {
+            "name": "Cierre de sesión retira Catálogo y permite volver a ingresar",
+            "status": "PASS",
+            "evidence": {
+              "unmounted": true,
+              "loggedInAgain": true
+            }
+          },
+          {
+            "name": "Propietario consulta solo activos y no tiene gestión administrativa",
+            "status": "PASS",
+            "evidence": {
+              "activeProducts": 2,
+              "managementButtons": 0,
+              "forcedCreateDenied": true
+            }
+          },
+          {
+            "name": "Superadministrador crea, edita y desactiva con las mismas operaciones",
+            "status": "PASS",
+            "evidence": {
+              "create": true,
+              "edit": true,
+              "toggle": true
+            }
+          },
+          {
+            "name": "Veterinario no tiene acceso al catálogo ni mediante navegación alterada",
+            "status": "PASS",
+            "evidence": {
+              "menuAccess": false,
+              "forgedNavigationDenied": true
+            }
+          },
+          {
+            "name": "Comparación visual con etapa 2 y disposición desktop",
+            "status": "PASS",
+            "evidence": {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "changedPixels": 0,
+              "layout": {
+                "horizontalOverflow": false,
+                "columns": "348px 348px 348px",
+                "cards": [
+                  {
+                    "x": 320,
+                    "width": 348
+                  },
+                  {
+                    "x": 686,
+                    "width": 348
+                  },
+                  {
+                    "x": 1052,
+                    "width": 348
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Comparación visual con etapa 2 y disposición mobile",
+            "status": "PASS",
+            "evidence": {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "changedPixels": 0,
+              "layout": {
+                "horizontalOverflow": false,
+                "columns": "358px",
+                "cards": [
+                  {
+                    "x": 16,
+                    "width": 358
+                  },
+                  {
+                    "x": 16,
+                    "width": 358
+                  },
+                  {
+                    "x": 16,
+                    "width": 358
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Ausencia de errores JavaScript y diagnóstico de recursos HTTP",
+            "status": "OBSERVATION",
+            "evidence": {
+              "exceptions": 0,
+              "unexpectedConsoleErrors": 0,
+              "consoleWarnings": [],
+              "failedRequests": 0,
+              "httpObservations": [
+                {
+                  "resource": "http://127.0.0.1:5187/favicon.ico",
+                  "status": 404,
+                  "preexisting": true
+                },
+                {
+                  "resource": "http://127.0.0.1:5188/favicon.ico",
+                  "status": 404,
+                  "preexisting": true
+                }
+              ]
+            }
+          }
+        ],
+        "exceptions": [],
+        "consoleErrors": [
+          {
+            "label": "admin",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "location": {
+              "url": "http://127.0.0.1:5187/favicon.ico",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          },
+          {
+            "label": "visual-baseline-desktop",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "location": {
+              "url": "http://127.0.0.1:5188/favicon.ico",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          }
+        ],
+        "consoleWarnings": [],
+        "failedRequests": []
+      }
+    },
+    {
+      "label": "Avisos",
+      "source": ".visual-notices-3b/results.json",
+      "sourceSha256": "9911c35538f3d54575145e264bd27ea9cada8febd4733905577aefffce458ca3",
+      "result": {
+        "startedAt": "2026-11-19T16:50:13.891Z",
+        "finishedAt": "2026-11-19T16:50:54.028Z",
+        "browser": "157.0.8103.79",
+        "environment": "Chrome headless real; contextos nuevos con storageState vacío y datos ficticios qa-*",
+        "referenceDay": "2026-11-19",
+        "baselineCommit": "7b59957abcdd23d6cceb7893b49154289ccde645",
+        "results": [
+          {
+            "name": "Propietario ve solo avisos activos vigentes, con publicación y vencimiento inclusivos",
+            "status": "PASS",
+            "evidence": {
+              "visible": 3,
+              "excluded": [
+                "futuro",
+                "borrador",
+                "vencido"
+              ],
+              "includesPublicationToday": true,
+              "includesExpiryToday": true
+            }
+          },
+          {
+            "name": "Búsqueda de Avisos conserva foco, cursor, nodo y la regla JSON",
+            "status": "PASS",
+            "evidence": {
+              "focusAndCursor": true,
+              "sameNode": true,
+              "jsonSearch": true,
+              "ownerEmptyWithoutNewMessage": true
+            }
+          },
+          {
+            "name": "Propietario no puede alterar avisos mediante acciones administrativas forzadas",
+            "status": "PASS",
+            "evidence": {
+              "deniedActions": [
+                "create",
+                "edit",
+                "toggle",
+                "toggle-confirm",
+                "delete",
+                "delete-confirm",
+                "settings"
+              ],
+              "writes": 0
+            }
+          },
+          {
+            "name": "Resumen de mascota mantiene los dos primeros avisos vigentes y recibe storage",
+            "status": "PASS",
+            "evidence": {
+              "summaryLimit": 2,
+              "originalOrder": true,
+              "storageUpdatesSummaryAndView": true,
+              "catalogRoundTrip": true
+            }
+          },
+          {
+            "name": "admin: Configuración conserva su formulario y ve todos los avisos",
+            "status": "PASS",
+            "evidence": {
+              "notices": 6,
+              "generalForm": 1,
+              "createButton": 1,
+              "legacySettings": true
+            }
+          },
+          {
+            "name": "admin: buscar no remonta el campo ni cambia el formulario general",
+            "status": "PASS",
+            "evidence": {
+              "sameSearchNode": true,
+              "focusAndCursor": true,
+              "sameGeneralForm": true,
+              "unsavedFieldPreserved": true,
+              "configUnchanged": true
+            }
+          },
+          {
+            "name": "admin: crear y editar conserva validaciones y produce un solo diálogo y guardado",
+            "status": "PASS",
+            "evidence": {
+              "createWrites": 1,
+              "editWrites": 1,
+              "dialogsPerAction": 1,
+              "requiredAndExpiryValidation": true,
+              "configUnchanged": true
+            }
+          },
+          {
+            "name": "admin: publicar y desactivar requiere confirmación única",
+            "status": "PASS",
+            "evidence": {
+              "published": true,
+              "deactivated": true,
+              "confirmationRequired": true,
+              "writesPerConfirmation": 1,
+              "configUnchanged": true
+            }
+          },
+          {
+            "name": "admin: eliminar respeta cancelación y confirmación sin modificar Configuración",
+            "status": "PASS",
+            "evidence": {
+              "cancellationPreservesRecord": true,
+              "confirmationDeletesOnce": true,
+              "writes": 1,
+              "configUnchanged": true
+            }
+          },
+          {
+            "name": "Avisos anidados se desmonta antes de retirar su host y permite volver desde Catálogo",
+            "status": "PASS",
+            "evidence": {
+              "roundTrips": 3,
+              "unmountedBeforeHostRemoved": true,
+              "duplicatedInputs": 0
+            }
+          },
+          {
+            "name": "super: Configuración conserva su formulario y ve todos los avisos",
+            "status": "PASS",
+            "evidence": {
+              "notices": 6,
+              "generalForm": 1,
+              "createButton": 1,
+              "legacySettings": true
+            }
+          },
+          {
+            "name": "super: buscar no remonta el campo ni cambia el formulario general",
+            "status": "PASS",
+            "evidence": {
+              "sameSearchNode": true,
+              "focusAndCursor": true,
+              "sameGeneralForm": true,
+              "unsavedFieldPreserved": true,
+              "configUnchanged": true
+            }
+          },
+          {
+            "name": "super: crear y editar conserva validaciones y produce un solo diálogo y guardado",
+            "status": "PASS",
+            "evidence": {
+              "createWrites": 1,
+              "editWrites": 1,
+              "dialogsPerAction": 1,
+              "requiredAndExpiryValidation": true,
+              "configUnchanged": true
+            }
+          },
+          {
+            "name": "super: publicar y desactivar requiere confirmación única",
+            "status": "PASS",
+            "evidence": {
+              "published": true,
+              "deactivated": true,
+              "confirmationRequired": true,
+              "writesPerConfirmation": 1,
+              "configUnchanged": true
+            }
+          },
+          {
+            "name": "super: eliminar respeta cancelación y confirmación sin modificar Configuración",
+            "status": "PASS",
+            "evidence": {
+              "cancellationPreservesRecord": true,
+              "confirmationDeletesOnce": true,
+              "writes": 1,
+              "configUnchanged": true
+            }
+          },
+          {
+            "name": "Veterinario no accede a Avisos ni a Configuración mediante navegación alterada",
+            "status": "PASS",
+            "evidence": {
+              "menuAccess": false,
+              "forgedNavigationDenied": true
+            }
+          },
+          {
+            "name": "Ubicación del error de expiración comparada con la versión previa",
+            "status": "OBSERVATION",
+            "evidence": {
+              "baseline": [
+                {
+                  "text": "La expiración debe ser posterior a la publicación.",
+                  "inModal": false
+                },
+                {
+                  "text": "",
+                  "inModal": true
+                }
+              ],
+              "current": [
+                {
+                  "role": "admin",
+                  "errors": [
+                    {
+                      "text": "La expiración debe ser posterior a la publicación.",
+                      "inModal": false
+                    },
+                    {
+                      "text": "",
+                      "inModal": true
+                    }
+                  ]
+                },
+                {
+                  "role": "super",
+                  "errors": [
+                    {
+                      "text": "La expiración debe ser posterior a la publicación.",
+                      "inModal": false
+                    },
+                    {
+                      "text": "",
+                      "inModal": true
+                    }
+                  ]
+                }
+              ],
+              "rejectedWithoutSave": true,
+              "observations": [
+                {
+                  "preexisting": true,
+                  "issue": "El error de expiración se escribe en el formulario general de Configuración, fuera del modal, porque ambos conservan id=form-error."
+                }
+              ]
+            }
+          },
+          {
+            "name": "Comparación visual owner/notices desktop contra etapa 3A",
+            "status": "PASS",
+            "evidence": {
+              "role": "owner",
+              "route": "notices",
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "changedPixels": 0,
+              "screenshotSize": {
+                "width": 1440,
+                "height": 1000
+              },
+              "layout": {
+                "horizontalOverflow": false,
+                "cards": [
+                  {
+                    "x": 320,
+                    "width": 1080
+                  },
+                  {
+                    "x": 320,
+                    "width": 1080
+                  },
+                  {
+                    "x": 320,
+                    "width": 1080
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Comparación visual owner/notices mobile contra etapa 3A",
+            "status": "PASS",
+            "evidence": {
+              "role": "owner",
+              "route": "notices",
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "changedPixels": 0,
+              "screenshotSize": {
+                "width": 390,
+                "height": 844
+              },
+              "layout": {
+                "horizontalOverflow": false,
+                "cards": [
+                  {
+                    "x": 16,
+                    "width": 358
+                  },
+                  {
+                    "x": 16,
+                    "width": 358
+                  },
+                  {
+                    "x": 16,
+                    "width": 358
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Comparación visual admin/settings desktop contra etapa 3A",
+            "status": "PASS",
+            "evidence": {
+              "role": "admin",
+              "route": "settings",
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "changedPixels": 0,
+              "screenshotSize": {
+                "width": 1440,
+                "height": 2505
+              },
+              "layout": {
+                "horizontalOverflow": false,
+                "cards": [
+                  {
+                    "x": 320,
+                    "width": 1080
+                  },
+                  {
+                    "x": 320,
+                    "width": 1080
+                  },
+                  {
+                    "x": 320,
+                    "width": 1080
+                  },
+                  {
+                    "x": 320,
+                    "width": 1080
+                  },
+                  {
+                    "x": 320,
+                    "width": 1080
+                  },
+                  {
+                    "x": 320,
+                    "width": 1080
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Comparación visual admin/settings mobile contra etapa 3A",
+            "status": "PASS",
+            "evidence": {
+              "role": "admin",
+              "route": "settings",
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "changedPixels": 0,
+              "screenshotSize": {
+                "width": 390,
+                "height": 2877
+              },
+              "layout": {
+                "horizontalOverflow": false,
+                "cards": [
+                  {
+                    "x": 16,
+                    "width": 358
+                  },
+                  {
+                    "x": 16,
+                    "width": 358
+                  },
+                  {
+                    "x": 16,
+                    "width": 358
+                  },
+                  {
+                    "x": 16,
+                    "width": 358
+                  },
+                  {
+                    "x": 16,
+                    "width": 358
+                  },
+                  {
+                    "x": 16,
+                    "width": 358
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Sin excepciones JavaScript ni avisos Vue; diagnóstico de recursos HTTP",
+            "status": "OBSERVATION",
+            "evidence": {
+              "exceptions": 0,
+              "unexpectedConsoleErrors": 0,
+              "consoleWarnings": [],
+              "failedRequests": 0,
+              "httpObservations": [
+                {
+                  "resource": "http://127.0.0.1:5189/favicon.ico",
+                  "status": 404,
+                  "preexistingInBaseline": true
+                },
+                {
+                  "resource": "http://127.0.0.1:5190/favicon.ico",
+                  "status": 404,
+                  "preexistingInBaseline": true
+                }
+              ]
+            }
+          }
+        ],
+        "exceptions": [],
+        "consoleErrors": [
+          {
+            "label": "owner",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "location": {
+              "url": "http://127.0.0.1:5189/favicon.ico",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          },
+          {
+            "label": "validation-baseline",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "location": {
+              "url": "http://127.0.0.1:5190/favicon.ico",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          }
+        ],
+        "consoleWarnings": [],
+        "failedRequests": []
+      }
+    },
+    {
+      "label": "Listado de mascotas",
+      "source": ".visual-pets-3c/results.json",
+      "sourceSha256": "c16c450fcf8fadc61f4d88b7d0b8916e169e0834552a07ed2f39aa6a129c6944",
+      "result": {
+        "date": "2026-11-19T19:01:55.975Z",
+        "browser": "157.0.8103.79",
+        "baseline": "Copia del estado de trabajo anterior a 3C, incluido Avisos sin commit.",
+        "results": [
+          {
+            "name": "Listado y permisos: admin",
+            "status": "PASS",
+            "evidence": {
+              "role": "admin"
+            }
+          },
+          {
+            "name": "Búsqueda, foco, filtro y paginación",
+            "status": "PASS",
+            "evidence": {
+              "focus": true,
+              "sameInstance": true,
+              "ownerDataSearch": true,
+              "jsonSearch": true,
+              "pagination": true
+            }
+          },
+          {
+            "name": "Formularios y cambio de estado sin duplicaciones: admin",
+            "status": "PASS",
+            "evidence": {
+              "singleDialog": true,
+              "singleEditWrite": true,
+              "singleToggleWrite": true
+            }
+          },
+          {
+            "name": "Perfil anterior y desmontaje Vue: admin",
+            "status": "PASS",
+            "evidence": {
+              "legacyProfile": true,
+              "defaultTab": "Resumen",
+              "unmounted": true,
+              "return": true
+            }
+          },
+          {
+            "name": "Storage entre pestañas actualiza la vista y la navegación hacia Catálogo y Configuración",
+            "status": "PASS",
+            "evidence": {
+              "storage": true,
+              "catalog": true,
+              "settingsNotices": true,
+              "return": true
+            }
+          },
+          {
+            "name": "Listado y permisos: super",
+            "status": "PASS",
+            "evidence": {
+              "role": "super"
+            }
+          },
+          {
+            "name": "Formularios y cambio de estado sin duplicaciones: super",
+            "status": "PASS",
+            "evidence": {
+              "singleDialog": true,
+              "singleEditWrite": true,
+              "singleToggleWrite": true
+            }
+          },
+          {
+            "name": "Perfil anterior y desmontaje Vue: super",
+            "status": "PASS",
+            "evidence": {
+              "legacyProfile": true,
+              "defaultTab": "Resumen",
+              "unmounted": true,
+              "return": true
+            }
+          },
+          {
+            "name": "Listado y permisos: vet",
+            "status": "PASS",
+            "evidence": {
+              "role": "vet"
+            }
+          },
+          {
+            "name": "Veterinario conserva la activación y desactivación existente",
+            "status": "PASS",
+            "evidence": {
+              "existingToggleButtonRetained": true,
+              "existingTogglePermissionRetained": true,
+              "singleWrite": true
+            }
+          },
+          {
+            "name": "Perfil anterior y desmontaje Vue: vet",
+            "status": "PASS",
+            "evidence": {
+              "legacyProfile": true,
+              "defaultTab": "Historia clínica",
+              "unmounted": true,
+              "return": true
+            }
+          },
+          {
+            "name": "Listado y permisos: owner",
+            "status": "PASS",
+            "evidence": {
+              "role": "owner"
+            }
+          },
+          {
+            "name": "Tarjeta → vista → operaciones de color e imágenes existentes",
+            "status": "PASS",
+            "evidence": {
+              "propsEmits": true,
+              "color": true,
+              "reset": true,
+              "avatar": true,
+              "restore": true,
+              "upload": true,
+              "singleWrites": true
+            }
+          },
+          {
+            "name": "Propietario no modifica mascotas ajenas ni usa operaciones administrativas",
+            "status": "PASS",
+            "evidence": {
+              "writes": 0
+            }
+          },
+          {
+            "name": "Perfil anterior y desmontaje Vue: owner",
+            "status": "PASS",
+            "evidence": {
+              "legacyProfile": true,
+              "defaultTab": "Resumen",
+              "unmounted": true,
+              "return": true
+            }
+          },
+          {
+            "name": "QR simulado y enlace público existentes",
+            "status": "PASS",
+            "evidence": {
+              "simulated": true,
+              "hash": "#qr=qr-pet-1"
+            }
+          },
+          {
+            "name": "Comparación visual owner desktop",
+            "status": "PASS",
+            "evidence": {
+              "screenshots": [
+                "owner-desktop-before.png",
+                "owner-desktop-after.png"
+              ],
+              "width": 1440,
+              "height": 1834,
+              "strictChangedPixels": 0,
+              "strictThreshold": 0,
+              "includeAA": true,
+              "maxChannelDifference": 0,
+              "changedPixelsAtThreshold002": 0,
+              "identicalGeometryAndStyles": true
+            }
+          },
+          {
+            "name": "Comparación visual owner mobile",
+            "status": "PASS",
+            "evidence": {
+              "screenshots": [
+                "owner-mobile-before.png",
+                "owner-mobile-after.png"
+              ],
+              "width": 390,
+              "height": 4486,
+              "strictChangedPixels": 0,
+              "strictThreshold": 0,
+              "includeAA": true,
+              "maxChannelDifference": 0,
+              "changedPixelsAtThreshold002": 0,
+              "identicalGeometryAndStyles": true
+            }
+          },
+          {
+            "name": "Comparación visual admin desktop",
+            "status": "PASS",
+            "evidence": {
+              "screenshots": [
+                "admin-desktop-before.png",
+                "admin-desktop-after.png"
+              ],
+              "width": 1440,
+              "height": 1253,
+              "strictChangedPixels": 0,
+              "strictThreshold": 0,
+              "includeAA": true,
+              "maxChannelDifference": 0,
+              "changedPixelsAtThreshold002": 0,
+              "identicalGeometryAndStyles": true
+            }
+          },
+          {
+            "name": "Comparación visual admin mobile",
+            "status": "PASS",
+            "evidence": {
+              "screenshots": [
+                "admin-mobile-before.png",
+                "admin-mobile-after.png"
+              ],
+              "width": 390,
+              "height": 1475,
+              "strictChangedPixels": 0,
+              "strictThreshold": 0,
+              "includeAA": true,
+              "maxChannelDifference": 0,
+              "changedPixelsAtThreshold002": 0,
+              "identicalGeometryAndStyles": true
+            }
+          },
+          {
+            "name": "Sin excepciones JavaScript ni advertencias Vue",
+            "status": "PASS",
+            "evidence": {
+              "exceptions": 0,
+              "warnings": 0,
+              "httpObservations": [
+                {
+                  "label": "admin",
+                  "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+                  "location": {
+                    "url": "http://127.0.0.1:5191/favicon.ico",
+                    "lineNumber": 0,
+                    "columnNumber": 0
+                  }
+                },
+                {
+                  "label": "owner-desktop-before",
+                  "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+                  "location": {
+                    "url": "http://127.0.0.1:5192/favicon.ico",
+                    "lineNumber": 0,
+                    "columnNumber": 0
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "exceptions": [],
+        "warnings": [],
+        "consoleErrors": [
+          {
+            "label": "admin",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "location": {
+              "url": "http://127.0.0.1:5191/favicon.ico",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          },
+          {
+            "label": "owner-desktop-before",
+            "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "location": {
+              "url": "http://127.0.0.1:5192/favicon.ico",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "captures": [
+    {
+      "file": "mascotas-escritorio.png",
+      "beforeSource": ".visual-pets-3c/owner-desktop-before.png",
+      "afterSource": ".visual-pets-3c/owner-desktop-after.png",
+      "beforeSha256": "39ba74632b6342d03edde62a1f85ecd3a633f6a4c26a250199ec03280091d102",
+      "afterSha256": "39ba74632b6342d03edde62a1f85ecd3a633f6a4c26a250199ec03280091d102",
+      "note": "El antes y el después son el mismo archivo por contenido; se conserva una sola copia."
+    },
+    {
+      "file": "mascotas-movil.png",
+      "beforeSource": ".visual-pets-3c/owner-mobile-before.png",
+      "afterSource": ".visual-pets-3c/owner-mobile-after.png",
+      "beforeSha256": "681baa6a0e9e59923eacfcd26e243562d5f7a500b09b38619de32eb390ba3d9c",
+      "afterSha256": "681baa6a0e9e59923eacfcd26e243562d5f7a500b09b38619de32eb390ba3d9c",
+      "note": "El antes y el después son el mismo archivo por contenido; se conserva una sola copia."
+    }
+  ]
+}

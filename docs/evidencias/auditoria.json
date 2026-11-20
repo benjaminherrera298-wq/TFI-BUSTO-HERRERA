@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-10T22:08:24.677Z",
+  "generatedAt": "2026-11-20T23:06:32.277Z",
   "scope": "Pruebas aisladas de eventos, revisión de atributos HTML y código. Sin navegador real.",
   "summary": {
     "PASS": 32,
@@ -119,7 +119,7 @@
       "description": "Validación HTML de DNI y restricción durante la escritura",
       "coverage": "inspección del formulario realmente generado",
       "status": "PASS",
-      "evidence": "<input\n        name=\"dni\"\n        type=\"text\"\n        value=\"36555111\"\n        required pattern=\"[0-9]{7,9}\" inputmode=\"numeric\" maxlength=\"9\" data-digits=\"9\"\n      >"
+      "evidence": "<input name=\"dni\" type=\"text\" required pattern=\"[0-9]{7,9}\" inputmode=\"numeric\" maxlength=\"9\" data-digits=\"9\" value=\"36555111\">"
     },
     {
       "id": "VAL-06",
@@ -181,11 +181,11 @@
       "evidence": {
         "candidates": [
           {
-            "id": "094bb610-c193-4279-ba25-58212e00513d",
+            "id": "a14a1be1-e243-4a37-a860-0158b7ded68a",
             "name": "Ana Pérez"
           }
         ],
-        "linkedOwnerId": "094bb610-c193-4279-ba25-58212e00513d"
+        "linkedOwnerId": "a14a1be1-e243-4a37-a860-0158b7ded68a"
       }
     },
     {
@@ -202,10 +202,10 @@
           "phone": "3815550111",
           "dni": "36555999",
           "address": "Av. Belgrano 123",
-          "id": "f0c16f6b-9608-4340-8be1-68df8214a1d1",
+          "id": "4059fc2e-e74e-4763-ac9b-d6df3824f628",
           "active": true
         },
-        "linkedOwnerId": "f0c16f6b-9608-4340-8be1-68df8214a1d1"
+        "linkedOwnerId": "4059fc2e-e74e-4763-ac9b-d6df3824f628"
       }
     },
     {
@@ -285,7 +285,7 @@
         "clinicalId": "c1",
         "petId": "p1",
         "ownerId": "o1",
-        "date": "2026-11-10",
+        "date": "2026-11-20",
         "status": "Pagado",
         "total": 15000,
         "serviceAmount": 10000,

@@ -1,6 +1,6 @@
 # Arquitectura y defensa del TFI Veterinaria
 
-El sistema es una aplicación de navegador con Vue 3. Tiene 23 vistas, 37 componentes reutilizables y servicios JavaScript organizados por funcionalidad. La base de trabajo está en memoria y se guarda como JSON en `localStorage`. Esta guía describe el código actual; los cambios de cada etapa quedan en los [informes](../reports/).
+El sistema es una aplicación de navegador con Vue 3. Tiene 23 vistas, 37 componentes reutilizables y servicios JavaScript organizados por funcionalidad. La base de trabajo está en memoria y se guarda como JSON en `localStorage`. Esta guía describe el código actual; los resultados y la evidencia seleccionada están en la [verificación del sistema](verificacion.md).
 
 ## Cómo se inicia y actualiza la interfaz
 
@@ -137,4 +137,4 @@ Hay reglas heredadas que conviene conocer al defender el proyecto: `mayEdit` per
 
 **¿Por qué no utilizaron Vue Router y Pinia?** El proyecto conserva una navegación explícita y un estado común para completar una migración gradual. No utiliza esas bibliotecas; su incorporación sería una decisión posterior, no un requisito para usar componentes Vue.
 
-**¿Cómo comprobaron el funcionamiento y qué falta para un sistema real?** La etapa 5 registró 133 pruebas aprobadas, regresiones y recorridos en Chrome aislado. Cubren el prototipo local; para un sistema conectado faltarían backend, persistencia centralizada, autenticación de servidor y QR real. No afirmamos que MySQL ya esté integrado.
+**¿Cómo comprobaron el funcionamiento y qué falta para un sistema real?** Se verifican 133 pruebas automáticas y cuatro scripts de regresión, y se conserva evidencia de recorridos en Chrome aislado. Cubren el prototipo local; para un sistema conectado faltarían backend, persistencia centralizada, autenticación de servidor y QR real. No afirmamos que MySQL ya esté integrado.
