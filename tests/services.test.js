@@ -39,6 +39,21 @@ function application(role = 'admin', options = {}) {
   return { ...services, state, values, errors, store, writes: () => writes, rejectWrites: value => { rejected = value; } };
 }
 
+test('la carga completa solo los QR ausentes y conserva el identificador al recargar', () => {
+  const app = application();
+  delete app.state.db.pets[1].qr;
+  app.store.setItem(STORAGE_KEY, JSON.stringify(app.state.db));
+  const before = app.writes();
+  app.storage.load();
+  const identifier = app.state.db.pets[1].qr;
+  assert.equal(app.state.db.pets[0].qr, 'qr-luna');
+  assert.ok(identifier);assert.notEqual(identifier, 'qr-luna');
+  assert.equal(app.writes() - before, 1);
+  app.storage.load();
+  assert.equal(app.state.db.pets[1].qr, identifier);
+  assert.equal(app.writes() - before, 1);
+});
+
 test('permisos: se conservan los cuatro roles y las excepciones existentes', () => {
   for (const role of ['admin', 'super', 'vet', 'owner']) {
     const app = application(role);

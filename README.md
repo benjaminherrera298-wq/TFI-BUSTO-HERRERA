@@ -10,7 +10,7 @@ Trabajo Final Integrador desarrollado con Vue 3. Permite gestionar la actividad 
 - Tickets, registro de cobros e impresión de comprobantes e historia clínica.
 - Agenda personal del equipo y calendario de cuidados del propietario.
 - Horarios de atención, servicios, catálogo, avisos y notificaciones.
-- Identificación de mascotas por código y QR simulado; fotos, avatares y colores de tarjetas.
+- Identificación de mascotas por código y QR real; lectura por cámara, imagen o entrada manual, fotos, avatares y colores de tarjetas.
 
 La agenda registra anotaciones y cuidados: no implementa reservas de turnos. Los avisos y notificaciones son internos; no se envían correos ni mensajes reales.
 
@@ -23,6 +23,7 @@ La agenda registra anotaciones y cuidados: no implementa reservas de turnos. Los
 | Vite 7 y `@vitejs/plugin-vue` | Desarrollo y compilación. |
 | Node.js | Ejecutor de pruebas incluido: `node --test`. |
 | `localStorage` | Persistencia de la base de demostración en el navegador. |
+| `qrcode` y `@zxing/browser` | Generación de QR y lectura de cámara o imágenes. |
 
 Las dependencias están en [package.json](package.json). No se utilizan Vue Router ni Pinia, y no hay un backend conectado a MySQL.
 
@@ -39,7 +40,7 @@ src/
   services/                Permisos, acceso, entidades, clínica, agenda,
                            tickets, administración y persistencia.
   utils/                   Fechas, formatos e imágenes.
-  data/                    Datos de ejemplo, navegación, avatares y QR simulado.
+  data/                    Datos de ejemplo, navegación y avatares.
   legacy/                  Coordinación de la aplicación y renderizado Vue.
   styles/                  Estilos generales, tema e impresión.
 public/                    Recursos estáticos y favicon.
@@ -91,11 +92,11 @@ Las cuentas se definen en `src/data/demoAccounts.js`; pueden haber cambiado si s
 
 Los comandos `dev`, `build` y `preview` usan `--configLoader native`: Node carga la configuración JavaScript directamente y evita el fallo de permisos de esbuild al empaquetarla en este entorno. No abras el `index.html` fuente con doble clic; utilizá Vite o un servidor estático para `dist/`.
 
-La [verificación del sistema](docs/verificacion.md) reúne los resultados y sus límites: **133 pruebas automáticas**, cuatro scripts de regresión y evidencia previa de Chrome con Playwright. Las pruebas automáticas usan datos ficticios; las de navegador utilizaron contextos aislados. Playwright no es una dependencia del proyecto. La auditoría genera `reports/audit-system-latest.json`, excluido de Git. La regresión de agenda utiliza un reloj fijo de prueba.
+La [verificación del sistema](docs/verificacion.md) reúne los resultados y sus límites. Las pruebas automáticas usan datos ficticios; las de navegador utilizaron contextos aislados. Playwright no es una dependencia del proyecto. La auditoría genera `reports/audit-system-latest.json`, excluido de Git. La regresión de agenda utiliza un reloj fijo de prueba.
 
 ## Alcance y documentación
 
-Los datos se guardan en `localStorage` por navegador y origen; no se comparten entre dispositivos. El QR es simulado y no incluye escaneo real con cámara. Las cuentas y la recuperación son una demostración local, sin autenticación de servidor. No hay una API ni conexión con MySQL.
+Los datos se guardan en `localStorage` por navegador y origen; no se comparten entre dispositivos. El QR real contiene únicamente `#qr=...` con el identificador anterior. La cámara necesita HTTPS o localhost y permiso del navegador; la imagen y la entrada manual son alternativas. Escanear en otro dispositivo no permite consultar una base que ese navegador no tiene. Las cuentas y la recuperación son una demostración local, sin autenticación de servidor. No hay una API ni conexión con MySQL.
 
 - [Arquitectura y defensa académica](docs/arquitectura.md): funcionamiento actual y límites del sistema.
 - [Verificación del sistema](docs/verificacion.md): pruebas, resultados y evidencia conservada.

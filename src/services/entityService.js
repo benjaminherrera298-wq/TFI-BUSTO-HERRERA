@@ -1,6 +1,7 @@
 import { validateEntity, assertUniqueOwner, validateOwner } from './validation.js';
 import { today } from '../utils/dates.js';
 import { imageData } from '../utils/images.js';
+import { newPetQrIdentifier } from './qrService.js';
 
 export function createEntityService({ state, mayEdit, find, newPetCode, uid, commit }) {
   async function saveEntity({ collection, id, data, serviceIds = [], vetIds = [], photoFile, hasPhotoField = false }) {
@@ -110,7 +111,7 @@ export function createEntityService({ state, mayEdit, find, newPetCode, uid, com
       throw new Error('Seleccioná un propietario activo.');
     }
 
-    data.qr = old?.qr || uid();
+    data.qr = old?.qr || newPetQrIdentifier(state.db.pets, uid);
 
     // El código de 5 dígitos se conserva al editar. Solo se genera uno
     // nuevo si falta, es inválido o está duplicado.

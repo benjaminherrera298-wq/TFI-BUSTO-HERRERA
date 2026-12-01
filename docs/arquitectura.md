@@ -118,7 +118,7 @@ Hay reglas heredadas que conviene conocer al defender el proyecto: `mayEdit` per
 
 - **Almacenamiento local:** los datos pertenecen al navegador y al origen que sirve la aplicación. Cambiar el dominio o puerto, usar otro perfil o dispositivo no comparte la base. No existe almacenamiento centralizado ni sincronización de equipo mediante servidor.
 - **Acceso de demostración:** las contraseñas se comparan y almacenan localmente, y el código `123456` de recuperación es simulado. No hay verificación real por correo ni autenticación segura de servidor. El sistema está preparado para datos ficticios de un TFI.
-- **QR simulado:** `data/simulatedQr.js` genera el patrón y `QrSymbol.vue` lo representa. Se conservan los códigos de cinco dígitos y enlaces `#qr=...`; no hay QR estándar generado por una biblioteca ni escaneo con cámara. Un enlace identifica un registro de la base disponible en ese navegador; no transporta sus datos a otro dispositivo.
+- **QR local:** `services/qrService.js` genera el símbolo real con `qrcode`; `QrSymbol.vue` lo representa y la descarga utiliza la misma matriz. `qrScanner.js` utiliza `@zxing/browser` para cámara e imágenes y libera los recursos al cerrar. Se conservan los códigos de cinco dígitos, identificadores y enlaces `#qr=...`. El contenido no incluye datos privados ni un dominio definitivo. Un enlace identifica un registro de la base disponible en ese navegador; no transporta sus datos a otro dispositivo.
 - **Sin backend ni MySQL:** los servicios actuales son funciones ejecutadas en el navegador. No hay API, consultas SQL ni conexión a MySQL implementadas.
 
 ## Preguntas para la defensa
@@ -137,4 +137,4 @@ Hay reglas heredadas que conviene conocer al defender el proyecto: `mayEdit` per
 
 **¿Por qué no utilizaron Vue Router y Pinia?** El proyecto conserva una navegación explícita y un estado común para completar una migración gradual. No utiliza esas bibliotecas; su incorporación sería una decisión posterior, no un requisito para usar componentes Vue.
 
-**¿Cómo comprobaron el funcionamiento y qué falta para un sistema real?** Se verifican 133 pruebas automáticas y cuatro scripts de regresión, y se conserva evidencia de recorridos en Chrome aislado. Cubren el prototipo local; para un sistema conectado faltarían backend, persistencia centralizada, autenticación de servidor y QR real. No afirmamos que MySQL ya esté integrado.
+**¿Cómo comprobaron el funcionamiento y qué falta para un sistema conectado?** Se verifican funciones, componentes y servicios con pruebas automáticas y cuatro scripts de regresión, además de recorridos en Chrome aislado. El QR se genera y lee realmente, pero la consulta utiliza la base local. Faltan backend, persistencia centralizada y autenticación de servidor; no afirmamos que MySQL ya esté integrado.

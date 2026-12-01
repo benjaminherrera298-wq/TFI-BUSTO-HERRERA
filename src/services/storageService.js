@@ -9,7 +9,7 @@ export const browserStorage = {
   removeItem: key => globalThis.localStorage.removeItem(key)
 };
 
-export function createStorageService({ state, seed, ensurePetCodes, dedupeWaitingRoom, careCategoryFromText, normMeds, onError, storage = browserStorage }) {
+export function createStorageService({ state, seed, ensurePetCodes, ensurePetQrIdentifiers = () => false, dedupeWaitingRoom, careCategoryFromText, normMeds, onError, storage = browserStorage }) {
   const KEY = STORAGE_KEY;
   const toast = onError;
 
@@ -151,6 +151,7 @@ export function createStorageService({ state, seed, ensurePetCodes, dedupeWaitin
       if (ensurePetCodes()) {
         migrated = true;
       }
+      if (ensurePetQrIdentifiers()) migrated = true;
 
       // Limpieza única de ingresos duplicados creados antes del control
       // de reingreso. Se guarda para no repetir el trabajo.

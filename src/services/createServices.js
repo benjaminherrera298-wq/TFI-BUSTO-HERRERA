@@ -9,6 +9,7 @@ import { createAuthService } from './authService.js';
 import { createAdministrationService } from './administrationService.js';
 import { createSampleDatabase } from '../data/sampleDatabase.js';
 import { pretty } from '../utils/formatters.js';
+import { ensurePetQrIdentifiers } from './qrService.js';
 
 function createId() {
   return globalThis.crypto?.randomUUID?.() ||
@@ -24,6 +25,7 @@ export function createServices({ state, onError, lockedRole = null, storage: bro
     state, storage: browserStorage, onError,
     seed: (config, admin) => createSampleDatabase(config, admin, uid),
     ensurePetCodes: () => people.ensurePetCodes(),
+    ensurePetQrIdentifiers: () => ensurePetQrIdentifiers(state.db.pets, uid),
     dedupeWaitingRoom: () => clinical.dedupeWaitingRoom(),
     careCategoryFromText, normMeds
   });

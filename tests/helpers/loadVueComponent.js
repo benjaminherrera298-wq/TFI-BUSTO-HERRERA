@@ -18,6 +18,7 @@ async function componentModule(url) {
       }
       const code = compiled.content
         .replace(relativeImports, (match, quote, relativePath) => `from ${JSON.stringify(dependencies.get(relativePath))}`)
+        .replace(/from\s+(['"])(\.[^'"]+\.js)\1/g, (match, quote, relativePath) => `from ${JSON.stringify(new URL(relativePath, url).href)}`)
         .replace(/from (['"])vue\1/g, `from ${JSON.stringify(import.meta.resolve('vue'))}`);
       return `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
     })());

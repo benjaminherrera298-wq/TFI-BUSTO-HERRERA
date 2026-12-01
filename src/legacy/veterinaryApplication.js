@@ -14,7 +14,7 @@ import { DEMO_ACCOUNTS } from "../data/demoAccounts.js";
 
 import { roleNames, allowed } from "../services/permissions.js";
 import { STORAGE_KEY as KEY } from "../services/storageService.js";
-import { simulatedQrCells } from "../data/simulatedQr.js";
+import { createPetQr, createPetQrSvg, findPetByIdentification } from "../services/qrService.js";
 import { PET_AVATARS, findPetAvatar } from "../data/petAvatars.js";
 import { MAX_MONEY } from "../services/validation.js";
 
@@ -111,6 +111,7 @@ export function startVeterinaryApplication(ui) {
   // propietario. No es utilizado por ningún otro rol.
   let ownerColorPicker = '';
   let ownerPhotoTargetId = '';
+  let scanForEntry = false;
 
   function toast(message) { ui.notify(message); }
 
@@ -957,18 +958,10 @@ export function startVeterinaryApplication(ui) {
     });
   }
 
-  // IDENTIFICACIÓN QR SIMULADA
+  // IDENTIFICACIÓN QR
 
   function qrSvg(pet) {
-    const rectangles = simulatedQrCells(pet.qr).map(({ x, y }) => `
-          <rect x="${x}" y="${y}" width="1" height="1"/>
-        `).join('');
-    return `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37">
-      <rect width="37" height="37" fill="white"/>
-      <g fill="#1F2E5A">${rectangles}</g>
-    </svg>
-  `;
+    return createPetQrSvg(pet);
   }
 
   // IMPRESIÓN DE HISTORIA CLÍNICA (PROPIETARIO).
@@ -1002,31 +995,44 @@ export function startVeterinaryApplication(ui) {
   function showQR(id, print = false) {
     const pet = find('pets', id);
     if (!canPet(pet)) return;
+    const { cells, size } = createPetQr(pet);
     modal('Identificación de mascota', {
       view: 'PetQrDialog',
-      props: { pet, cells: simulatedQrCells(pet.qr), onAction: runAction }
+      props: { pet, cells, size, onAction: runAction }
     });
     if (print) window.print();
   }
 
-  // ESCANEO DE INGRESO (ADMINISTRADOR)
-  // Simula el escaneo del QR de una mascota desde recepción/administración
-  // para hacerla ingresar a la sala de espera. No requiere cámara real:
-  // el administrador selecciona el QR existente de la mascota a ingresar
-  // o tipea su código de 5 dígitos (ideal para PC sin escáner).
-
-  function scanModal() {
+  function scanModal(forEntry = false) {
+    scanForEntry = forEntry;
     const options = pets().filter(pet => pet.active);
     modal('Escanear QR / Ingresar código', {
       view: 'QrScanDialog',
       props: {
         rows: options.map(pet => ({ pet, ownerName: label('owners', pet.ownerId), busy: activeEntry(pet.id) })),
+        forEntry,
+        onIdentify: value => runAction('identify-qr', value),
         onAction: runAction
       }
     });
   }
 
+  function identifyScanned(value) {
+    if (!state.user) throw new Error('Iniciá sesión para identificar una mascota.');
+    const pet = findPetByIdentification(state.db.pets, value);
+    if (scanForEntry) {
+      if (!isAdmin()) throw new Error('No tenés permiso.');
+      scanResultModal(pet.id);
+    } else if (canPet(pet)) {
+      close();
+      navigate('pet', pet.id);
+    } else {
+      publicProfile(pet.id);
+    }
+  }
+
   function scanResultModal(petId) {
+    if (!isAdmin()) return;
     const pet = find('pets', petId);
     if (!pet) return toast('No se encontró una mascota con ese código QR.');
     const owner = find('owners', pet.ownerId);
@@ -1124,12 +1130,13 @@ export function startVeterinaryApplication(ui) {
     modal('Identificación pública', {
       view: 'PublicPetDialog',
       props: {
-        pet,
+        pet: { id: pet.id, qr: pet.qr, name: pet.name, breed: pet.breed },
         image: {
           src: (useAvatar ? avatar.src : pet.photo) || '',
           alt: String(pet.name ?? '') + (useAvatar ? ' · ' + avatar.label : ''),
           isAvatar: useAvatar
         },
+        canOpen: Boolean(canPet(pet)),
         onAction: runAction
       }
     });
@@ -1200,7 +1207,11 @@ export function startVeterinaryApplication(ui) {
           location.hash.slice(1)
         ).get('qr');
 
-        const pet = state.db.pets.find(item => item.qr === qr);
+        let pet;
+        if (qr) {
+          try { pet = findPetByIdentification(state.db.pets, '#qr=' + encodeURIComponent(qr)); }
+          catch (error) { toast(error.message); }
+        }
 
         if (pet && canPet(pet)) {
           navigate('pet', pet.id);
@@ -1227,8 +1238,7 @@ export function startVeterinaryApplication(ui) {
         break;
 
       case 'admin-code': {
-        const pet = people.identifyCode(data.code);
-        scanResultModal(pet.id);
+        identifyScanned(data.code);
         break;
       }
 
@@ -1672,8 +1682,8 @@ export function startVeterinaryApplication(ui) {
 
         link.href = url;
         link.download =
-        'QR-simulado-' +
-        pet.name.replace(/[^a-z0-9]/gi, '-') +
+        'QR-' +
+        pet.code +
         '.svg';
 
         link.click();
@@ -1683,29 +1693,18 @@ export function startVeterinaryApplication(ui) {
       }
 
       case 'scan': {
-        const pet = id
-        ? find('pets', id)
-        : pets().find(item => item.active);
-
-        if (!pet) {
-          return toast(
-            'No hay una mascota disponible para el escaneo.'
-          );
-        }
-
-        close();
-
-        if (canPet(pet)) {
-          navigate('pet', pet.id);
-        } else {
-          publicProfile(pet.id);
-        }
+        if (!state.user) return;
+        scanModal();
         break;
       }
 
+      case 'identify-qr':
+        identifyScanned(id);
+        break;
+
       case 'admin-scan':
         if (!isAdmin()) return;
-        scanModal();
+        scanModal(true);
         break;
 
       case 'admin-scan-pick':
@@ -2018,11 +2017,8 @@ export function startVeterinaryApplication(ui) {
     ).get('qr');
 
     if (qr) {
-      const pet = state.db.pets.find(item => item.qr === qr);
-
-      if (pet) {
-        publicProfile(pet.id);
-      }
+      try { publicProfile(findPetByIdentification(state.db.pets, '#qr=' + encodeURIComponent(qr)).id); }
+      catch (error) { toast(error.message); }
     }
   } else {
     setup();

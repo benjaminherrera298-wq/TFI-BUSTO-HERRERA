@@ -272,3 +272,53 @@ test('el veterinario conserva la acción de cambiar el estado de una mascota', a
   assert.equal(app.data().pets[0].active, false);
   assert.equal(app.props().rows[0].pet.active, false);
 });
+
+test('recepción identifica el QR anterior y el código manual sin duplicar ingresos', async () => {
+  for (const role of ['admin', 'super']) {
+    const app = session();
+    await app.login(role);
+    const before = app.data();
+    await app.click('admin-scan');
+    assert.match(app.nodes.get('#modal').html, /Activar cámara/);
+    assert.equal(await app.submit('admin-code', { code: '#qr=qr-pet-1' }), '');
+    assert.match(app.nodes.get('#modal').html, /data-form="admin-entry" data-id="pet1"/);
+    assert.deepEqual(app.data(), before, 'Leer el QR no modifica la base');
+    assert.equal(await app.submit('admin-entry', { reason: 'Control ficticio' }, 'pet1'), '');
+    assert.equal(app.data().waitingRoom.length, 1);
+    await app.click('admin-scan');
+    assert.equal(await app.submit('admin-code', { code: '41001' }), '');
+    assert.match(app.nodes.get('#modal').html, /ya tiene un ingreso activo/);
+    assert.doesNotMatch(app.nodes.get('#modal').html, /data-form="admin-entry"/);
+    assert.equal(app.data().waitingRoom.length, 1);
+    assert.equal(app.data().pets[0].qr, 'qr-pet-1');
+  }
+});
+
+test('el propietario escanea su mascota y una ajena conserva solamente la identificación pública', async () => {
+  const app = session();
+  await app.login('owner');
+  await app.click('scan');
+  await app.click('identify-qr', '#qr=qr-pet-1');
+  assert.equal(app.view(), 'PetProfileView');
+  await app.click('scan');
+  const before = app.data();
+  await app.click('identify-qr', '#qr=qr-pet-10');
+  const publicHtml = app.nodes.get('#modal').html;
+  assert.match(publicHtml, /Paciente 10/);
+  assert.match(publicHtml, /data-action="public-login"/);
+  assert.doesNotMatch(publicHtml, /DNI|Historia clínica|Referencia interna|Ver perfil/);
+  assert.deepEqual(app.data(), before);
+  await app.click('identify-qr', '#qr=desconocido');
+  assert.match(app.messages.at(-1), /en este navegador/);
+  assert.deepEqual(app.data(), before);
+});
+
+test('un QR duplicado no se asocia arbitrariamente ni cambia los identificadores existentes', async () => {
+  const app = session();
+  await app.login('admin');
+  await app.storageChange(data => { data.pets[1].qr = data.pets[0].qr; });
+  const before = app.data();
+  await app.click('admin-scan');
+  assert.match(await app.submit('admin-code', { code: '#qr=qr-pet-1' }), /duplicado/);
+  assert.deepEqual(app.data(), before);
+});

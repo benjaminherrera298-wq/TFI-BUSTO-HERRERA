@@ -10,6 +10,7 @@ const reason = ref('');
   <template v-if="existing">
     <p><b>{{ pet.name }}</b> ya tiene un ingreso activo en la sala de espera (estado: {{ existing.status }}, ingreso {{ entryTime }}). No se generó un nuevo registro.</p>
     <div class="form-actions">
+      <button type="button" data-action="pet" :data-id="pet.id" @click.stop="emit('action', 'pet', pet.id)">Ver perfil</button>
       <button type="button" class="ghost" data-action="admin-scan" data-id="" @click.stop="emit('action', 'admin-scan', '')">Volver a escanear</button>
       <button type="button" class="primary" data-action="nav" data-id="waitingRoom" @click.stop="emit('action', 'nav', 'waitingRoom')">Ver sala de espera</button>
     </div>
@@ -40,6 +41,7 @@ const reason = ref('');
       <label class="field full">Motivo de consulta (lo verá el veterinario al atender)<textarea v-model="reason" name="reason"></textarea></label>
       <div data-form-error class="error" role="alert"></div>
       <div class="form-actions">
+        <button type="button" data-action="pet" :data-id="pet.id" @click.stop="emit('action', 'pet', pet.id)">Ver perfil</button>
         <button type="button" class="ghost" data-action="admin-scan" data-id="" @click.stop="emit('action', 'admin-scan', '')">Volver a escanear</button>
         <button class="primary" type="submit">Confirmar ingreso</button>
       </div>

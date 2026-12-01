@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { simulatedQrCells } from '../src/data/simulatedQr.js';
+import { createPetQr } from '../src/services/qrService.js';
 import { loadVueComponent } from './helpers/loadVueComponent.js';
 import { mountVueComponent } from './helpers/mountVueComponent.js';
 
@@ -18,34 +17,26 @@ const ClinicalHistoryPrint = await load('../src/components/clinical/ClinicalHist
 const html = (component, props) => renderToString(createSSRApp(component, props));
 const pet = { id: 'pet-one', qr: 'qr-pet-1', code: '41001', name: 'Luna <prueba>', breed: 'Mestizo', species: 'Gato', sex: 'Hembra', weight: 5 };
 
-test('el patrón simulado conserva las celdas de referencia anteriores a la migración', () => {
-  // Huellas calculadas con qrSvg() de la versión anterior, en el mismo orden de celdas.
-  const reference = [
-    ['qr-pet-1', 442, 'b6f19dfa5956e8752e39c8039c72c169732d57f2bd163bcd16be2b65d372c3d7'],
-    ['id-luna', 440, 'e6b05967beb28918f69137e577cf5290f9dc1808f95aa77c46a1d13f40a2a33a'],
-    ['QR-12345', 434, 'e036fce0acca77d246c804122728e6e72cea553ccf68be93134fb9609c76f7de']
-  ];
-  for (const [identifier, count, hash] of reference) {
-    const cells = simulatedQrCells(identifier);
-    assert.equal(cells.length, count);
-    assert.equal(createHash('sha256').update(JSON.stringify(cells)).digest('hex'), hash);
-  }
+test('el símbolo se genera de forma estable con el identificador anterior', () => {
+  assert.deepEqual(createPetQr(pet), createPetQr({ ...pet, name: 'Otro nombre' }));
+  assert.equal(createPetQr(pet).value, '#qr=qr-pet-1');
 });
 
 test('el símbolo usa rectángulos SVG reales con dimensiones y colores originales', async () => {
-  const cells = simulatedQrCells(pet.qr);
-  const markup = await html(QrSymbol, { cells });
-  assert.match(markup, /viewBox="0 0 37 37"/);
-  assert.match(markup, /width="37" height="37" fill="white"/);
+  const { cells, size } = createPetQr(pet);
+  const markup = await html(QrSymbol, { cells, size });
+  assert.ok(markup.includes(`viewBox="0 0 ${size} ${size}"`));
+  assert.ok(markup.includes(`width="${size}" height="${size}" fill="white"`));
   assert.match(markup, /fill="#1F2E5A"/);
   assert.equal((markup.match(/<rect /g) || []).length, cells.length + 1);
   assert.doesNotMatch(markup, /<img|<canvas/);
 });
 
 test('el diálogo QR conserva identificación, textos y una sola emisión por botón', async () => {
-  const props = { pet, cells: simulatedQrCells(pet.qr) };
+  const props = { pet, ...createPetQr(pet) };
   const markup = await html(PetQrDialog, props);
-  for (const text of ['Luna &lt;prueba&gt;', 'QR simulado · No escaneable con cámara', 'qr-pet-1', '41001', 'Descargar QR simulado']) assert.ok(markup.includes(text), text);
+  for (const text of ['Luna &lt;prueba&gt;', 'QR de identificación', 'qr-pet-1', '41001', 'Descargar QR']) assert.ok(markup.includes(text), text);
+  assert.doesNotMatch(markup, /QR simulado|No escaneable/);
   const events = [];
   const view = mountVueComponent(PetQrDialog, { ...props, onAction: (...args) => events.push(args) });
   let stopped = 0;
@@ -62,7 +53,9 @@ test('la selección de mascota conserva códigos, formulario y bloqueo de ingres
     { pet: { ...pet, id: 'pet-two', name: 'Michi' }, ownerName: 'Otra persona', busy: { status: 'Esperando' } }
   ] });
   assert.match(markup, /data-form="admin-code"/);
-  assert.match(markup, /name="code"[^>]*maxlength="5"[^>]*pattern="\[0-9\]\{5\}"[^>]*required/);
+  assert.match(markup, /name="code"[^>]*maxlength="2048"[^>]*required/);
+  assert.match(markup, /Activar cámara/);
+  assert.match(markup, /type="file" accept="image\/\*"/);
   assert.match(markup, /data-action="admin-scan-pick" data-id="pet-one"/);
   assert.match(markup, /class="scan-pick" disabled/);
   assert.match(markup, /Ya ingresado · Esperando/);

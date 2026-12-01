@@ -30,7 +30,7 @@ const emit = defineEmits(['search', 'filter', 'page', 'create', 'scan', 'open', 
     </div>
     <div class="row">
       <button v-if="!isOwner && canScan" type="button" class="" data-action="scan" data-id="" @click.stop="emit('scan')">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h3v3h3v3h-6z" /></svg> Simular escaneo
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h3v3h3v3h-6z" /></svg> Escanear QR
       </button>
       <button v-if="!isOwner && canCreate" type="button" class="primary" data-action="create" data-id="pets"
               @click.stop="emit('create')">+ Nueva mascota</button>
