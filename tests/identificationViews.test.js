@@ -54,7 +54,7 @@ test('la selección de mascota conserva códigos, formulario y bloqueo de ingres
   ] });
   assert.match(markup, /data-form="admin-code"/);
   assert.match(markup, /name="code"[^>]*maxlength="2048"[^>]*required/);
-  assert.match(markup, /Activar cámara/);
+  assert.match(markup, /Abrir cámara/);
   assert.match(markup, /type="file" accept="image\/\*"/);
   assert.match(markup, /data-action="admin-scan-pick" data-id="pet-one"/);
   assert.match(markup, /class="scan-pick" disabled/);

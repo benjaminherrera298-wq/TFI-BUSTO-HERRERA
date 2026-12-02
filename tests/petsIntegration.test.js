@@ -279,7 +279,7 @@ test('recepción identifica el QR anterior y el código manual sin duplicar ingr
     await app.login(role);
     const before = app.data();
     await app.click('admin-scan');
-    assert.match(app.nodes.get('#modal').html, /Activar cámara/);
+    assert.match(app.nodes.get('#modal').html, /Abrir cámara/);
     assert.equal(await app.submit('admin-code', { code: '#qr=qr-pet-1' }), '');
     assert.match(app.nodes.get('#modal').html, /data-form="admin-entry" data-id="pet1"/);
     assert.deepEqual(app.data(), before, 'Leer el QR no modifica la base');

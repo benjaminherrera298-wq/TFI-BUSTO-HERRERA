@@ -76,12 +76,14 @@ onBeforeUnmount(() => {
       </label>
     </div>
     <div data-form-error class="error" role="alert"></div>
-    <div class="form-actions" style="justify-content:flex-start;"><button class="primary" type="submit">Identificar por código</button></div>
+    <div class="form-actions qr-scan-actions">
+      <button class="primary" type="submit">Identificar por código</button>
+      <button class="primary" type="button" :disabled="busy || cameraActive" @click.stop="startCamera">Abrir cámara</button>
+    </div>
     <p class="muted" style="margin:0.4rem 0 0;">Podés escribir el código o pegar el identificador. La mascota debe existir en los datos de este navegador.</p>
   </form>
   <hr>
   <div class="row">
-    <button type="button" :disabled="busy || cameraActive" @click.stop="startCamera">Activar cámara</button>
     <button v-if="cameraActive" type="button" @click.stop="stop">Detener cámara</button>
   </div>
   <video ref="video" v-show="cameraActive" autoplay muted playsinline style="width:100%;max-height:260px;object-fit:contain;"></video>
@@ -107,3 +109,11 @@ onBeforeUnmount(() => {
     <p v-if="!rows.length" class="muted">No hay mascotas activas para escanear.</p>
   </div>
 </template>
+
+<style scoped>
+.qr-scan-actions {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 100%;
+}
+</style>
