@@ -1,7 +1,8 @@
-import { personName, emailAddress, passwordValue } from './validation.js';
+import { personName, emailAddress, confirmedPassword } from './validation.js';
 import { roleNames } from './permissions.js';
 import { STORAGE_KEY as KEY, browserStorage } from './storageService.js';
 export const VERIFICATION_CODE = '123456';
+export const EMAIL_CODE_DURATION = 10 * 60 * 1000;
 const CODE = VERIFICATION_CODE;
 export function verifyCode(value) {
   if (value !== CODE) throw new Error('El código de verificación es incorrecto.');
@@ -10,10 +11,7 @@ export function prepareAdministrator(data) {
   personName(data.first);
   personName(data.last);
   data.email = emailAddress(data.email);
-  data.password = passwordValue(data.password);
-  if (data.password !== data.confirm) {
-    throw new Error('Las contraseñas no coinciden.');
-  }
+  data.password = confirmedPassword(data);
 
   return {
     name: data.first.trim() + ' ' + data.last.trim(),
@@ -21,10 +19,64 @@ export function prepareAdministrator(data) {
     password: data.password
   };
 }
-export function createAuthService({ state, find, isAdmin, commit, lockedRole = null, storage = browserStorage }) {
+export function createAuthService({ state, find, isAdmin, canManageAccount, commit, lockedRole = null, storage = browserStorage }) {
   const LOCKED_ROLE = lockedRole;
+  let verification = null;
+
+  function verificationContext(input) {
+    if (!isAdmin()) throw new Error('No tenés permiso para gestionar cuentas.');
+    const { purpose = 'account', collection = 'users', id = '' } = input;
+    let email, role;
+    if (purpose === 'reset') {
+      const account = find('users', id);
+      if (!account || !canManageAccount(account)) throw new Error('No tenés permiso para restablecer esta cuenta.');
+      email = emailAddress(account.email); role = account.role;
+    } else {
+      if (purpose !== 'account' || !['users', 'vets'].includes(collection) || (collection === 'vets' && id)) throw new Error('Operación de cuenta no disponible.');
+      const account = id ? find('users', id) : null;
+      role = collection === 'vets' ? 'vet' : (account?.principal ? account.role : input.role);
+      if (!Object.hasOwn(roleNames, role) || !canManageAccount({ role }) || (id && (!account || !canManageAccount(account)))) throw new Error('No tenés permiso para gestionar esa cuenta.');
+      email = emailAddress(input.email);
+      if (state.db.users.some(user => user.id !== id && user.email.toLowerCase() === email)) throw new Error('Ese correo ya tiene una cuenta.');
+    }
+    return { purpose, collection, id, email, role, actor: state.user.id };
+  }
+
+  const contextKey = context => JSON.stringify(verificationContext(context));
+  function verificationStatus(context) {
+    if (!verification) return null;
+    const key = contextKey(context);
+    if (verification.key !== key) return null;
+    if (Date.now() >= verification.expiresAt) verification.status = 'expired';
+    return { status: verification.status, email: verification.email, code: verification.code, expiresAt: verification.expiresAt };
+  }
+  function requestEmailCode(context) {
+    const target = verificationContext(context);
+    const random = globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+    let code = String(100000 + random % 900000);
+    if (code === verification?.code) code = String(100000 + (Number(code) - 100000 + 1) % 900000);
+    verification = { ...target, key: JSON.stringify(target), code, status: 'pending', expiresAt: Date.now() + EMAIL_CODE_DURATION };
+    return verificationStatus(context);
+  }
+  function verifyEmailCode(context, code) {
+    const current = verificationStatus(context);
+    if (!current) throw new Error('Solicitá primero el código para este correo.');
+    if (current.status === 'expired') throw new Error('El código venció. Solicitá uno nuevo.');
+    if (String(code || '').trim() !== current.code) {
+      verification.status = 'incorrect';
+      throw new Error('El código es incorrecto. Revisalo con el usuario.');
+    }
+    verification.status = 'verified';
+    return verificationStatus(context);
+  }
+  function assertAccountVerification(context) {
+    if (verificationStatus(context)?.status !== 'verified') throw new Error('Verificá el correo con un código vigente antes de habilitar la cuenta.');
+  }
+  function clearVerification() { verification = null; }
+  const emailVerification = { request: requestEmailCode, verify: verifyEmailCode, status: verificationStatus, cancel: clearVerification };
+
   function isAccountEnabled(account) {
-    return Boolean(account?.active && Object.hasOwn(roleNames, account.role) &&
+    return Boolean(account?.active && account.password && account.emailVerified !== false && account.credentialsReady !== false && Object.hasOwn(roleNames, account.role) &&
       (account.role !== 'vet' || find('vets', account.vetId)?.active) &&
       (account.role !== 'owner' || find('owners', account.ownerId)?.active));
   }
@@ -63,63 +115,23 @@ export function createAuthService({ state, find, isAdmin, commit, lockedRole = n
 
     return account;
   }
-  function recover(data) {
-    if (!state.recovery) {
-      const account = state.db.users.find(item =>
-        item.email.toLowerCase() === data.contact.trim().toLowerCase() ||
-        (
-        item.ownerId &&
-        find('owners', item.ownerId)?.phone === data.contact.trim()
-        )
-      );
-
-      if (!account) {
-        throw new Error('No se encontró una cuenta para ese contacto.');
-      }
-
-      state.recovery = {
-        id: account.id,
-        verified: false
-      };
-
-      return 'contact';
-    } else if (!state.recovery.verified) {
-      verifyCode(data.code);
-
-      state.recovery.verified = true;
-      return 'verified';
-    } else {
-      passwordValue(data.password);
-      if (data.password !== data.confirm) {
-        throw new Error('Las contraseñas no coinciden.');
-      }
-
-      if (commit(() => {
-        find('users', state.recovery.id).password = data.password;
-      })) {
-        return 'updated';
-      }
-    }
-  }
   function resetPassword(accountId, data) {
-    if (!isAdmin()) return;
-
-    passwordValue(data.password);
-    if (!find('users', accountId)) throw new Error('La cuenta ya no está disponible.');
-
-    if (data.adminPassword !== state.user.password) {
-      throw new Error('Tu contraseña de administrador es incorrecta.');
-    }
-
-    if (data.password !== data.confirm) {
-      throw new Error('Las contraseñas no coinciden.');
-    }
-
-    if (commit(() => {
-      find('users', accountId).password = data.password;
-    })) {
+    const account = find('users', accountId);
+    if (!canManageAccount(account)) throw new Error('No tenés permiso para restablecer esta cuenta.');
+    const context = { purpose: 'reset', id: accountId };
+    if (state.user.role !== 'superadmin') assertAccountVerification(context);
+    const password = confirmedPassword(data);
+    const verified = verificationStatus(context)?.status === 'verified';
+    const saved = commit(() => {
+      account.password = password;
+      account.credentialsReady = true;
+      if (verified) { account.emailVerified = true; account.emailVerifiedAt = new Date().toISOString(); }
+    });
+    state.user = find('users', state.user.id);
+    if (saved) {
+      clearVerification();
       return true;
     }
   }
-  return { signIn, recover, resetPassword, isAccountEnabled };
+  return { signIn, resetPassword, isAccountEnabled, emailVerification, assertAccountVerification, clearVerification };
 }

@@ -61,6 +61,7 @@ function harness(initial = fixture(), { theme = 'dark', savedTheme, lockedRole =
   let viewRender = Promise.resolve();
   let contentHtml = '';
   let noticesHtml = '';
+  let verification;
   function composeSettings() {
     nodes.get('#content').html = contentHtml.replace(
       /(<section\b[^>]*\bid="settings-notices"[^>]*>)[\s\S]*?(<\/section>)/,
@@ -77,6 +78,7 @@ function harness(initial = fixture(), { theme = 'dark', savedTheme, lockedRole =
     },
     showView(target, name, props) {
       assert.ok(target, 'Expected a Vue render target');
+      if (name === 'ModalFrame') verification = props.body?.props?.verification;
       viewRender = renderApplicationView(name, props).then(html => {
         target.html = html;
         if (target.id === 'content') {
@@ -111,6 +113,11 @@ function harness(initial = fixture(), { theme = 'dark', savedTheme, lockedRole =
     html: () => nodes.get('#content').html,
     modal: () => nodes.get('#modal').html,
     rejectWrites(value) { rejectWrites = value; },
+    verifyAccount(fields) {
+      const context = { collection: 'users', email: fields.email, role: fields.role };
+      const sent = verification.request(context);
+      verification.verify(context, sent.code);
+    },
     async submit(kind, values, id = '') {
       nodes.get('#form-error').textContent = '';
       const submit = { disabled: false, isConnected: true };
@@ -255,7 +262,9 @@ await check('DATA-02', 'Correo de contacto duplicado al vincular cuentas de prop
   const h = await logged();
   await h.submit('entity', { ...ownerData, dni: '36555333', email: 'compartido@example.com' }, 'owners:');
   await h.submit('entity', { ...ownerData, name: 'Otra Persona', dni: '36555444', email: 'compartido@example.com' }, 'owners:');
-  await h.submit('entity', { name: 'Otra Persona', email: 'compartido@example.com', phone: '3815550199', password: '123456', role: 'owner' }, 'users:');
+  const fields = { name: 'Otra Persona', email: 'compartido@example.com', phone: '3815550199', password: 'ClaveNueva!8', confirm: 'ClaveNueva!8', role: 'owner' };
+  await h.click('create', 'users');h.verifyAccount(fields);
+  await h.submit('entity', fields, 'users:');
   const candidates = h.data().owners.filter(owner => owner.email === 'compartido@example.com');
   const row = h.data().users.find(user => user.email === 'compartido@example.com');
   h.stop(); return { ok: candidates.length < 2, evidence: { candidates: candidates.map(owner => ({ id: owner.id, name: owner.name })), linkedOwnerId: row?.ownerId } };
@@ -266,7 +275,9 @@ await check('FLOW-01', 'Crear propietario desde Usuarios requiere sección ausen
   const menuHasOwners = /data-id="owners"/.test(h.nodes.get('#app').html);
   await h.click('create', 'users');
   assert.match(h.modal(), /name="ownerDni"/);
-  const error = await h.submit('entity', { name: 'Persona Nueva', email: 'persona-nueva@example.com', phone: '3815550111', password: '123456', role: 'owner', ownerDni: '36555999', ownerAddress: 'Av. Belgrano 123' }, 'users:');
+  const fields = { name: 'Persona Nueva', email: 'persona-nueva@example.com', phone: '3815550111', password: 'ClaveNueva!8', confirm: 'ClaveNueva!8', role: 'owner', ownerDni: '36555999', ownerAddress: 'Av. Belgrano 123' };
+  h.verifyAccount(fields);
+  const error = await h.submit('entity', fields, 'users:');
   const saved = h.data();
   const owner = saved.owners.find(item => item.dni === '36555999');
   const linked = saved.users.find(item => item.ownerId === owner?.id);

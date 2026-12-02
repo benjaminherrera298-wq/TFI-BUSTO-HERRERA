@@ -42,9 +42,7 @@ function selectDemo(account) {
       <div data-form-error class="error" role="alert"></div>
       <button class="primary full" type="submit">Iniciar sesión →</button>
     </form>
-    <p class="center">
-      <button type="button" class="ghost" data-action="recover" data-id="" @click.stop="emit('action', 'recover', '', $event.currentTarget)">¿Olvidaste tu contraseña?</button>
-    </p>
+    <p class="center muted">Para crear una cuenta o recuperar tu contraseña, contactá a la administración de la veterinaria.</p>
     <div class="demo">
       <small>CUENTAS DE DEMOSTRACIÓN · contraseña 123456</small>
       <div>

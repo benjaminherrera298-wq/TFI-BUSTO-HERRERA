@@ -59,5 +59,10 @@ export function createPermissions(state) {
     return !!state.user && ['admin', 'vet', 'superadmin'].includes(state.user.role);
   }
 
-  return { isAdmin, canPet, mayEdit, canUsePersonalAgenda };
+  function canManageAccount(account) {
+    return Boolean(state.user && account && (state.user.role === 'superadmin' ||
+      (state.user.role === 'admin' && ['owner', 'vet'].includes(account.role))));
+  }
+
+  return { isAdmin, canPet, mayEdit, canUsePersonalAgenda, canManageAccount };
 }

@@ -1,4 +1,5 @@
 <script setup>
+import PasswordFields from '../../components/forms/PasswordFields.vue';
 import AuthLayout from '../../components/layout/AuthLayout.vue';
 import ClinicFields from '../../components/forms/ClinicFields.vue';
 
@@ -43,8 +44,7 @@ const titles = ['Configuración inicial', 'Verificá tu veterinaria', 'Crear adm
                    pattern="[\p{L}\p{M} ’\x27\-]+" title="Solo letras, espacios, apóstrofos y guiones">
           </label>
           <label class="field">Usuario / correo<input name="email" type="text" value="" required></label>
-          <label class="field">Contraseña de prueba<input name="password" type="password" value="" minlength="6" required></label>
-          <label class="field">Confirmar contraseña<input name="confirm" type="password" value="" minlength="6" required></label>
+          <PasswordFields />
         </template>
       </div>
       <div data-form-error class="error" role="alert"></div>

@@ -1,14 +1,13 @@
 <script setup>
+import PasswordFields from './PasswordFields.vue';
 defineProps({ accountId: String });
 const emit = defineEmits(['action']);
 </script>
 <template>
   <form data-form="reset-password" :data-id="accountId">
     <div class="form-grid">
-      <p class="hint">Por seguridad, confirmá tu propia contraseña de administrador para autorizar este cambio.</p>
-      <label class="field">Tu contraseña (admin)<input name="adminPassword" type="password" value="" required autocomplete="current-password"></label>
-      <label class="field">Nueva contraseña<input name="password" type="password" value="" required minlength="6"></label>
-      <label class="field">Confirmar contraseña<input name="confirm" type="password" value="" required minlength="6"></label>
+      <p class="hint full">El usuario elige la contraseña nueva y se la comunica al administrador para registrarla y confirmarla. No se muestra la anterior.</p>
+      <PasswordFields label="Nueva contraseña elegida por el usuario" />
     </div>
     <div data-form-error class="error" role="alert"></div>
     <div class="form-actions">

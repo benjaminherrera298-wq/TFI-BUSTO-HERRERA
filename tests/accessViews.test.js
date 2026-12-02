@@ -24,7 +24,8 @@ test('LoginView conserva el acceso, recordatorio, demo, imagen y textos escapado
   assert.match(html, /name="email"[^>]*value="owner@example.com"/);
   assert.match(html, /name="remember"[^>]*checked/);
   assert.match(html, /autocomplete="current-password"/);
-  assert.match(html, /data-action="recover"/);
+  assert.doesNotMatch(html, /data-action="recover"/);
+  assert.match(html, /contactá a la administración/);
   assert.match(html, /data-action="demo"[^>]*data-id="demo@example.com"/);
 });
 
@@ -50,19 +51,21 @@ test('SetupView presenta los cinco pasos y conserva atributos y campos de config
   assert.match(last, /data-action="login"/);
 });
 
-test('RecoveryView conserva los formularios de contacto, código y nueva contraseña', async () => {
-  const first = await render(RecoveryView, { clinic, code: '123456' });
-  assert.match(first, /data-form="recover"/);
-  assert.match(first, /name="contact"/);
-  assert.doesNotMatch(first, /data-action="resend"|data-action="close"/);
-  const code = await render(RecoveryView, { clinic, recovery: { id: 'u1' }, code: '123456' });
-  assert.match(code, /Código simulado: 123456/);
-  assert.match(code, /name="code"/);
-  assert.match(code, /data-action="resend"/);
-  const verified = await render(RecoveryView, { clinic, recovery: { id: 'u1', verified: true }, code: '123456' });
+test('RecoveryView requiere una cuenta seleccionada y verifica antes de mostrar contraseñas', async () => {
+  const first = await render(RecoveryView, {});
+  assert.match(first, /Seleccioná una cuenta/);
+  assert.doesNotMatch(first, /<form|name="contact"/);
+  const account = { id: 'u1', name: 'Persona de prueba', email: 'persona@example.com' };
+  const pending = await render(RecoveryView, { account });
+  assert.match(pending, /Correo pendiente/);
+  assert.match(pending, /Solicitar código simulado/);
+  assert.doesNotMatch(pending, /name="password"/);
+  const verified = await render(RecoveryView, { account, verification: { status: () => ({ status: 'verified', email: account.email, code: '123456' }) } });
   assert.match(verified, /name="password"/);
   assert.match(verified, /name="confirm"/);
-  assert.doesNotMatch(verified, /Código simulado/);
+  const direct = await render(RecoveryView, { account, direct: true });
+  assert.match(direct, /sin autorización de otro rol/);
+  assert.match(direct, /name="password"/);
 });
 
 const shellProps = extra => ({ clinic, user: { role: 'owner', name: 'Ana', email: 'ana@example.com' }, firstName: 'Ana', accountLabel: 'An', panelLabel: 'Portal del propietario', roleLabel: 'Propietario', navigation: [{ key: 'pets', icon: 'pet', label: 'Mis mascotas' }], route: 'pets', darkTheme: true, ...extra });

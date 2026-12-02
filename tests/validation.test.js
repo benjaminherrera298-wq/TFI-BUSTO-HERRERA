@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  MAX_MONEY, requiredText, personName, phoneNumber, documentNumber,
+  MAX_MONEY, requiredText, personName, phoneNumber, limitPhoneInput, documentNumber,
   emailAddress, passwordValue, numericValue, realDate, clockTime,
   validateOwner, assertUniqueOwner, validateEntity, clinicalMeasurements
 } from '../src/services/validation.js';
@@ -27,9 +27,17 @@ test('los teléfonos conservan el formato y controlan la cantidad de dígitos', 
   assert.equal(phoneNumber('123456'), '123456');
   assert.equal(phoneNumber('1'.repeat(20)), '1'.repeat(20));
   assert.equal(phoneNumber('', false), '');
-  for (const value of ['', '12345', '1'.repeat(21), 'teléfonoABC']) {
+  for (const value of ['', '12345', '1'.repeat(21), 'teléfonoABC', '123456' + '-'.repeat(35)]) {
     assert.throws(() => phoneNumber(value), /teléfono/);
   }
+});
+
+test('la escritura y el pegado del teléfono se limitan sin perder el formato admitido', () => {
+  assert.equal(limitPhoneInput('1234567890'.repeat(10)), '12345678901234567890');
+  assert.equal(limitPhoneInput('+54 (381) 555-0123'), '+54 (381) 555-0123');
+  assert.equal(limitPhoneInput('abc +54 teléfono 381'), ' +54  381');
+  assert.equal(limitPhoneInput('123456' + '-'.repeat(100)).length, 40);
+  assert.equal(limitPhoneInput('(' + '1'.repeat(20) + ')'), '(' + '1'.repeat(20) + ')');
 });
 
 test('los documentos admiten DNI y permiten CUIT solo cuando se solicita', () => {
@@ -50,9 +58,9 @@ test('los correos se normalizan y se rechazan formatos incompletos', () => {
 });
 
 test('las contraseñas conservan sus espacios y respetan los límites', () => {
-  assert.equal(passwordValue(' clave '), ' clave ');
-  assert.equal(passwordValue('x'.repeat(128)).length, 128);
-  for (const value of ['     ', '12345', 'x'.repeat(129)]) {
+  assert.equal(passwordValue(' ClaveNueva!8 '), ' ClaveNueva!8 ');
+  assert.equal(passwordValue('Ab12'.repeat(32)).length, 128);
+  for (const value of ['     ', '12345', '1234567', 'password', '12345678', 'aaaaaaaa', 'x'.repeat(129)]) {
     assert.throws(() => passwordValue(value), /contraseña/);
   }
 });

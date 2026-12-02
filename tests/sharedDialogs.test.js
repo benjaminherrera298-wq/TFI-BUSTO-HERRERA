@@ -29,8 +29,9 @@ test('el modal compone el formulario real y conserva el cierre y el identificado
   const html = await renderToString(createSSRApp(ModalFrame, { title: 'Restablecer contraseña', bodyComponent: ResetPasswordForm, bodyProps: { accountId: 'u1' } }));
   assert.match(html, /id="modal-title">Restablecer contraseña/);
   assert.match(html, /data-form="reset-password" data-id="u1"/);
-  assert.match(html, /name="adminPassword"[^>]*required[^>]*autocomplete="current-password"/);
-  assert.equal((html.match(/minlength="6"/g) || []).length, 2);
+  assert.doesNotMatch(html, /name="adminPassword"/);
+  assert.equal((html.match(/minlength="8"/g) || []).length, 2);
+  assert.match(html, /Mostrar contraseñas/);
 });
 
 test('el registro de propietario desde una mascota mantiene su formulario y validaciones nativas', async () => {

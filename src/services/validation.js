@@ -1,5 +1,14 @@
 // Las mismas reglas se ejecutan al guardar, aunque se omita la validación HTML.
 export const MAX_MONEY = 1_000_000_000;
+export const PHONE_MAX_DIGITS = 20;
+export const PHONE_MAX_LENGTH = 40;
+export const PASSWORD_MIN_LENGTH = 8;
+const COMMON_PASSWORDS = new Set([
+  '12345678', '123456789', '1234567890', '87654321', '12341234',
+  'password', 'password1', 'password123', 'qwerty12', 'qwerty123', 'qwertyuiop',
+  'admin123', 'administrador', 'contrasena', 'contraseña', 'contrasena123',
+  'abc12345', 'abcd1234', 'abcdefgh'
+]);
 
 export function requiredText(value, label, max = 200) {
   const text = String(value ?? '').trim();
@@ -15,11 +24,19 @@ export function personName(value) {
   return text;
 }
 
+export function limitPhoneInput(value) {
+  let digits = 0;
+  return String(value ?? '')
+    .replace(/[^\d+ ()-]/g, '')
+    .replace(/\d/g, digit => ++digits <= PHONE_MAX_DIGITS ? digit : '')
+    .slice(0, PHONE_MAX_LENGTH);
+}
+
 export function phoneNumber(value, required = true) {
   const text = String(value ?? '').trim();
   if (!text && !required) return '';
   const digits = text.replace(/\D/g, '');
-  if (!/^\+?[\d ()-]+$/.test(text) || digits.length < 6 || digits.length > 20) {
+  if (!/^\+?[\d ()-]+$/.test(text) || text.length > PHONE_MAX_LENGTH || digits.length < 6 || digits.length > PHONE_MAX_DIGITS) {
     throw new Error('Ingresá un teléfono de 6 a 20 dígitos. Podés usar +, espacios, paréntesis y guiones.');
   }
   return text;
@@ -41,8 +58,15 @@ export function emailAddress(value) {
 
 export function passwordValue(value) {
   const text = String(value ?? '');
-  if (!text.trim() || text.length < 6 || text.length > 128) throw new Error('La contraseña debe tener entre 6 y 128 caracteres.');
+  if (text.trim().length < PASSWORD_MIN_LENGTH || text.length > 128) throw new Error('La contraseña debe tener entre 8 y 128 caracteres.');
+  if (COMMON_PASSWORDS.has(text.trim().toLowerCase()) || /^(.)\1+$/s.test(text)) throw new Error('Elegí una contraseña menos común; evitá secuencias conocidas o un solo carácter repetido.');
   return text;
+}
+
+export function confirmedPassword(data) {
+  const password = passwordValue(data.password);
+  if (password !== data.confirm) throw new Error('Las contraseñas no coinciden.');
+  return password;
 }
 
 export function numericValue(value, label, { min = 0, max = 1_000_000_000, integer = false, optional = false, decimals } = {}) {
@@ -93,13 +117,13 @@ export function validateEntity(collection, data, old, today) {
     data.name = personName(data.name);
     data.license = requiredText(data.license, 'Matrícula');
     data.specialty = requiredText(data.specialty, 'Especialidad');
-    if (!old) { data.email = emailAddress(data.email); data.password = passwordValue(data.password); }
+    if (!old) { data.email = emailAddress(data.email); data.password = confirmedPassword(data); }
   }
   if (collection === 'users') {
     data.name = personName(data.name);
     data.email = emailAddress(data.email);
     data.phone = phoneNumber(data.phone, !old);
-    if (!old || data.password) data.password = passwordValue(data.password);
+    if (!old || data.password) data.password = confirmedPassword(data);
     if (!['owner', 'vet', 'admin', 'superadmin'].includes(data.role || old?.role)) throw new Error('Elegí un rol válido.');
   }
   if (collection === 'pets') {

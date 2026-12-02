@@ -1,5 +1,7 @@
 <script setup>
-import { reactive, watch } from 'vue';
+import { reactive, watch, ref, computed } from 'vue';
+import EmailVerification from './EmailVerification.vue';
+import PasswordFields from './PasswordFields.vue';
 
 const props = defineProps({
   collection: { type: String, required: true },
@@ -16,15 +18,23 @@ const props = defineProps({
   today: { type: String, required: true },
   defaultDuration: Number,
   maxMoney: Number,
-  reminderCategory: { type: String, default: '' }
+  reminderCategory: { type: String, default: '' },
+  verification: Object
 });
 const emit = defineEmits(['action']);
 const draft = reactive({});
+const emailCheck = ref(null);
+const createsAccount = computed(() => !props.id && ['users', 'vets'].includes(props.collection));
+const needsVerification = computed(() => createsAccount.value || (props.collection === 'users' && String(draft.email || '').trim().toLowerCase() !== String(props.item.email || '').toLowerCase()));
+const verificationBinding = computed(() => ({ collection: props.collection, id: props.id, email: draft.email || '', role: draft.role || (props.collection === 'vets' ? 'vet' : 'owner') }));
 
 // El borrador pertenece al formulario; el guardado y las validaciones siguen en la aplicación.
 watch(() => [props.collection, props.id, props.item], () => {
   for (const key of Object.keys(draft)) delete draft[key];
   Object.assign(draft, props.item);
+  delete draft.password;
+  delete draft.confirm;
+  emailCheck.value = null;
   if (props.collection === 'pets') {
     draft.species ||= 'Perro';
     draft.sex ||= 'Hembra';
@@ -48,7 +58,6 @@ watch(() => [props.collection, props.id, props.item], () => {
     draft.active = String(props.item.active ?? true);
   }
   if (props.collection === 'users') {
-    draft.password = '';
     draft.role = props.item.role || 'owner';
     draft.vetId ||= '';
     draft.ownerId ||= '';
@@ -85,7 +94,7 @@ watch(() => [props.collection, props.id, props.item], () => {
       <template v-else-if="collection === 'owners'">
         <label class="field">Nombre y apellido<input v-model.lazy="draft.name" name="name" type="text" required data-person-name maxlength="160" pattern="[\p{L}\p{M} ’\x27\-]+" title="Solo letras, espacios, apóstrofos y guiones"></label>
         <label class="field">DNI<input v-model.lazy="draft.dni" name="dni" type="text" required pattern="[0-9]{7,9}" inputmode="numeric" maxlength="9" data-digits="9"></label>
-        <label class="field">Teléfono<input v-model.lazy="draft.phone" name="phone" type="tel" required data-phone maxlength="40" pattern="\+?[0-9\x20\x28\x29\-]+" title="Solo números, +, espacios, paréntesis y guiones"></label>
+        <label class="field">Teléfono<input v-model.lazy="draft.phone" name="phone" type="tel" required data-phone maxlength="40" pattern="\+?[0-9\x20\x28\x29\-]+" title="De 6 a 20 dígitos; podés usar +, espacios, paréntesis y guiones"></label>
         <label class="field">Correo<input v-model="draft.email" name="email" type="email" required></label>
         <label class="field">Dirección<input v-model="draft.address" name="address" type="text" required></label>
       </template>
@@ -96,7 +105,6 @@ watch(() => [props.collection, props.id, props.item], () => {
         <div class="field full">Servicios asignados<div class="checklist"><label v-for="option in services" :key="option[0]"><input v-model="draft.serviceIds" type="checkbox" name="serviceIds" :value="option[0]"> {{ option[1] }}</label></div></div>
         <template v-if="!id">
           <label class="field">Correo de la cuenta individual<input v-model="draft.email" name="email" type="email" required></label>
-          <label class="field">Contraseña inicial de prueba<input v-model="draft.password" name="password" type="password" required minlength="6"></label>
         </template>
       </template>
       <template v-else-if="collection === 'services'">
@@ -131,8 +139,8 @@ watch(() => [props.collection, props.id, props.item], () => {
       <template v-else-if="collection === 'users'">
         <label class="field">Nombre<input v-model.lazy="draft.name" name="name" type="text" required data-person-name maxlength="160" pattern="[\p{L}\p{M} ’\x27\-]+" title="Solo letras, espacios, apóstrofos y guiones"></label>
         <label class="field">Correo (usuario)<input v-model="draft.email" name="email" type="email" required></label>
-        <label class="field">{{ id ? 'Nueva contraseña (vacío conserva la actual)' : 'Contraseña' }}<input v-model="draft.password" name="password" type="password" minlength="6" :required="!id"></label>
-        <label class="field">Número de teléfono<input v-model.lazy="draft.phone" name="phone" type="tel" :required="!id" data-phone maxlength="40" pattern="\+?[0-9\x20\x28\x29\-]+" title="Solo números, +, espacios, paréntesis y guiones"></label>
+        <p v-if="id" class="muted full">La contraseña anterior no se muestra. Para cambiarla usá Recuperar contraseña desde Usuarios.</p>
+        <label class="field">Número de teléfono<input v-model.lazy="draft.phone" name="phone" type="tel" :required="!id" data-phone maxlength="40" pattern="\+?[0-9\x20\x28\x29\-]+" title="De 6 a 20 dígitos; podés usar +, espacios, paréntesis y guiones"></label>
         <label class="field">Rol<select v-model="draft.role" name="role" @change.stop :disabled="item.principal"><option v-for="option in roleOptions" :key="option[0]" :value="option[0]">{{ option[1] }}</option></select></label>
         <div data-role-link="vet" :hidden="draft.role !== 'vet'">
           <label class="field">Perfil veterinario (para ese rol)<select v-model="draft.vetId" name="vetId" :disabled="draft.role !== 'vet'"><option value="">Sin vincular</option><option v-for="option in vets" :key="option[0]" :value="option[0]">{{ option[1] }}</option></select></label>
@@ -150,11 +158,15 @@ watch(() => [props.collection, props.id, props.item], () => {
         <label class="field">Tipo de cuidado (color en el calendario)<select v-model="draft.category" name="category"><option v-for="value in careCategories" :key="value" :value="value">{{ value }}</option></select></label>
         <label class="field">Próxima fecha<input v-model="draft.date" name="date" type="date" required></label>
       </template>
+      <template v-if="needsVerification">
+        <EmailVerification :binding="verificationBinding" :operations="verification" @change="emailCheck = $event" />
+        <PasswordFields v-if="createsAccount && emailCheck?.status === 'verified'" :key="JSON.stringify(verificationBinding)" />
+      </template>
     </div>
     <div data-form-error class="error" role="alert"></div>
     <div class="form-actions">
       <button type="button" class="" data-action="close" data-id="" @click.stop="emit('action', 'close', '')">Cancelar</button>
-      <button class="primary" type="submit">Guardar</button>
+      <button class="primary" type="submit" :disabled="needsVerification && emailCheck?.status !== 'verified'">Guardar</button>
     </div>
   </form>
 </template>

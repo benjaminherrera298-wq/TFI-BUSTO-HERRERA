@@ -55,6 +55,7 @@ test('el listado de usuarios conserva roles, último acceso y la excepción de d
   assert.match(current, /Propietario/);
   assert.match(current, /Sin acceso/);
   assert.match(current, /data-action="reset-password"/);
+  assert.match(current, /Recuperar contraseña/);
   assert.doesNotMatch(current, /data-action="toggle"/);
   const other = await html(UsersView, { ...props, rows: [{ ...props.rows[0], isCurrent: false }] });
   assert.match(other, /data-action="toggle" data-id="users:user-one"/);

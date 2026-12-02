@@ -86,26 +86,28 @@ test('autenticación rechaza cuentas o perfiles inactivos sin guardar', () => {
   assert.equal(app.writes(), 0);
 });
 
-test('recuperación: contacto, verificación y cambio de contraseña comparten el guardado', () => {
+test('recuperación asistida: el código de la cuenta seleccionada permite cambiar su contraseña', () => {
   const app = application();
-  assert.equal(app.auth.recover({ contact: '3815550123' }), 'contact');
-  assert.equal(app.state.recovery.id, 'owner');
-  assert.throws(() => app.auth.recover({ code: '000000' }), /verificación/);
-  assert.equal(app.state.recovery.verified, false);
-  assert.equal(app.auth.recover({ code: '123456' }), 'verified');
-  assert.equal(app.auth.recover({ password: 'abcdef', confirm: 'abcdef' }), 'updated');
-  assert.equal(app.state.db.users.find(user => user.id === 'owner').password, 'abcdef');
+  const context = { purpose: 'reset', id: 'owner' };
+  const sent = app.auth.emailVerification.request(context);
+  assert.throws(() => app.auth.emailVerification.verify(context, '000000'), /incorrecto/);
+  app.auth.emailVerification.verify(context, sent.code);
+  assert.equal(app.auth.resetPassword('owner', { password: 'ClaveNueva!8', confirm: 'ClaveNueva!8' }), true);
+  assert.equal(app.state.db.users.find(user => user.id === 'owner').password, 'ClaveNueva!8');
   assert.equal(app.writes(), 1);
   assert.throws(() => verifyCode('12345'), /verificación/);
 });
 
 test('restablecer contraseña valida al administrador y conserva los permisos', () => {
   const app = application();
-  assert.throws(() => app.auth.resetPassword('owner', { adminPassword: 'incorrecta', password: 'abcdef', confirm: 'abcdef' }), /administrador/);
+  assert.throws(() => app.auth.resetPassword('owner', { password: 'ClaveNueva!8', confirm: 'ClaveNueva!8' }), /Verificá/);
   assert.equal(app.writes(), 0);
-  assert.equal(app.auth.resetPassword('owner', { adminPassword: '123456', password: 'abcdef', confirm: 'abcdef' }), true);
+  const context = { purpose: 'reset', id: 'owner' };
+  const sent = app.auth.emailVerification.request(context);
+  app.auth.emailVerification.verify(context, sent.code);
+  assert.equal(app.auth.resetPassword('owner', { password: 'ClaveNueva!8', confirm: 'ClaveNueva!8' }), true);
   const owner = application('owner');
-  assert.equal(owner.auth.resetPassword('admin', {}), undefined);
+  assert.throws(() => owner.auth.resetPassword('admin', {}), /permiso/);
   assert.equal(owner.writes(), 0);
 });
 

@@ -3,7 +3,7 @@ import { today } from '../utils/dates.js';
 import { imageData } from '../utils/images.js';
 import { newPetQrIdentifier } from './qrService.js';
 
-export function createEntityService({ state, mayEdit, find, newPetCode, uid, commit }) {
+export function createEntityService({ state, mayEdit, canManageAccount, find, newPetCode, uid, commit, assertAccountVerification, clearVerification }) {
   async function saveEntity({ collection, id, data, serviceIds = [], vetIds = [], photoFile, hasPhotoField = false }) {
 
     if (!mayEdit(collection, id)) {
@@ -14,12 +14,19 @@ export function createEntityService({ state, mayEdit, find, newPetCode, uid, com
     if (id && !old) throw new Error('El registro ya no está disponible.');
 
     Object.keys(data).forEach(key => {
-      if (typeof data[key] === 'string' && key !== 'password') {
+      if (typeof data[key] === 'string' && !['password', 'confirm'].includes(key)) {
         data[key] = data[key].trim();
       }
     });
 
+    if (old && ['users', 'vets'].includes(collection) && data.password) throw new Error('Usá Recuperar contraseña para cambiar la contraseña de una cuenta existente.');
     validateEntity(collection, data, old, today());
+    const createsAccount = !id && ['users', 'vets'].includes(collection);
+    const verifiesAccount = createsAccount || (collection === 'users' && data.email !== String(old?.email || '').toLowerCase());
+    if (verifiesAccount) assertAccountVerification({ collection, id, email: data.email, role: data.role });
+    delete data.emailVerified;
+    delete data.emailVerifiedAt;
+    delete data.credentialsReady;
     if (collection === 'owners') assertUniqueOwner(state.db.owners, data, id);
     let newOwner = null;
 
@@ -57,7 +64,9 @@ export function createEntityService({ state, mayEdit, find, newPetCode, uid, com
 
     if (collection === 'users') newOwner = prepareUser(data, old, id);
 
-    return saveRecord(collection, id, data, old, newOwner, vetIds);
+    const ok = saveRecord(collection, id, data, old, newOwner, vetIds, verifiesAccount);
+    if (ok && verifiesAccount) clearVerification();
+    return ok;
   }
 
   function toggleActive(id) {
@@ -66,6 +75,7 @@ export function createEntityService({ state, mayEdit, find, newPetCode, uid, com
     if (!mayEdit(collection, recordId)) return;
 
     const row = find(collection, recordId);
+    if (collection === 'users' && !canManageAccount(row)) return;
 
     if (
       !row ||
@@ -277,18 +287,20 @@ export function createEntityService({ state, mayEdit, find, newPetCode, uid, com
 
   }
 
-  function saveRecord(collection, id, data, old, newOwner, vetIds) {
+  function saveRecord(collection, id, data, old, newOwner, vetIds, verified) {
     const newId = id || uid();
     return commit(() => {
       if (newOwner) state.db.owners.push(newOwner);
       delete data.ownerDni;
       delete data.ownerAddress;
+      delete data.confirm;
       const row = {
         active: true,
         ...old,
         ...data,
         id: newId
       };
+      if (collection === 'users' && verified) Object.assign(row, { emailVerified: true, emailVerifiedAt: new Date().toISOString(), ...(!id ? { credentialsReady: true } : {}) });
 
       if (collection === 'vets') {
         delete row.email;
@@ -307,6 +319,9 @@ export function createEntityService({ state, mayEdit, find, newPetCode, uid, com
           name: data.name,
           email: data.email,
           password: data.password,
+          emailVerified: true,
+          emailVerifiedAt: new Date().toISOString(),
+          credentialsReady: true,
           role: 'vet',
           vetId: newId,
           active: true

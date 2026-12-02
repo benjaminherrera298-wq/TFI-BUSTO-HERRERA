@@ -18,7 +18,7 @@ function createId() {
 
 export function createServices({ state, onError, lockedRole = null, storage: browserStorage = defaultStorage, uid = createId }) {
   const permissions = createPermissions(state);
-  const { isAdmin, canPet, mayEdit, canUsePersonalAgenda } = permissions;
+  const { isAdmin, canPet, mayEdit, canUsePersonalAgenda, canManageAccount } = permissions;
   let people;
   let clinical;
   const storage = createStorageService({
@@ -35,8 +35,8 @@ export function createServices({ state, onError, lockedRole = null, storage: bro
   const agenda = createAgendaService({ state, find, canPet, canUsePersonalAgenda, uid, commit });
   clinical = createClinicalService({ state, uid, find, canPet, isAdmin, commit, load, pretty, upsertCareReminder: agenda.upsertCareReminder });
   const tickets = createTicketService({ state, isAdmin, find, commit, load });
-  const entities = createEntityService({ state, mayEdit, find, newPetCode, uid, commit });
-  const auth = createAuthService({ state, find, isAdmin, commit, lockedRole, storage: browserStorage });
+  const auth = createAuthService({ state, find, isAdmin, canManageAccount, commit, lockedRole, storage: browserStorage });
+  const entities = createEntityService({ state, mayEdit, canManageAccount, find, newPetCode, uid, commit, assertAccountVerification: auth.assertAccountVerification, clearVerification: auth.clearVerification });
   const administration = createAdministrationService({ state, isAdmin, commit });
   return { permissions, storage, people, agenda, clinical, tickets, entities, auth, administration };
 }

@@ -16,7 +16,7 @@ import { roleNames, allowed } from "../services/permissions.js";
 import { STORAGE_KEY as KEY } from "../services/storageService.js";
 import { createPetQr, createPetQrSvg, findPetByIdentification } from "../services/qrService.js";
 import { PET_AVATARS, findPetAvatar } from "../data/petAvatars.js";
-import { MAX_MONEY } from "../services/validation.js";
+import { MAX_MONEY, limitPhoneInput } from "../services/validation.js";
 
 export function startVeterinaryApplication(ui) {
   'use strict';
@@ -122,6 +122,7 @@ export function startVeterinaryApplication(ui) {
 
   function close() {
     $('#modal').close();
+    auth.clearVerification();
   }
 
   function fail(form, message) {
@@ -165,17 +166,7 @@ export function startVeterinaryApplication(ui) {
       remembered,
       accounts: DEMO_ACCOUNTS
       .filter(account => LOCKED_ROLE ? account.role === LOCKED_ROLE : ['u-admin', 'u-v1', 'u-o1', 'u-super'].includes(account.id))
-      .map(account => ({ ...account, roleLabel: roleNames[account.role] })),
-      onAction: runAction
-    });
-  }
-
-  function recoverScreen() {
-    ui.showView($('#app'), 'RecoveryView', {
-      key: Symbol('recovery'),
-      clinic: state.db.config,
-      recovery: state.recovery,
-      code: CODE,
+      .map(account => ({ id: account.id, email: account.email, roleLabel: roleNames[account.role] })),
       onAction: runAction
     });
   }
@@ -516,7 +507,7 @@ export function startVeterinaryApplication(ui) {
       view: 'UsersView',
       props: {
         ...props,
-        rows: slice.map(account => ({ account, roleName: roleNames[account.role], lastAccess: account.lastAccess ? new Date(account.lastAccess).toLocaleString('es-AR') : 'Sin acceso', isCurrent: account.id === state.user.id }))
+        rows: slice.map(({ password, ...account }) => ({ account, roleName: roleNames[account.role], lastAccess: account.lastAccess ? new Date(account.lastAccess).toLocaleString('es-AR') : 'Sin acceso', isCurrent: account.id === state.user.id }))
       }
     };
   }
@@ -871,18 +862,22 @@ export function startVeterinaryApplication(ui) {
     if (!mayEdit(collection, id)) return toast('No tenés permisos para realizar esta acción.');
     const item = id ? find(collection, id) : preset;
     if (!item) return;
+    if (collection === 'users' && id && !canManageAccount(item)) return toast('No tenés permiso para gestionar esa cuenta.');
+    auth.clearVerification();
     const names = {
       pets: 'mascota', owners: 'propietario', vets: 'veterinario', services: 'servicio',
       schedules: 'horario', products: 'producto', notices: 'aviso', users: 'usuario', reminders: 'recordatorio'
     };
     const roleOptions = state.user.role === 'admin'
     ? [['owner', roleNames.owner], ['vet', roleNames.vet]]
-    : Object.entries(roleNames).filter(([value]) => value !== 'superadmin');
+    : Object.entries(roleNames);
+    const { password: previousPassword, ...publicItem } = item;
     modal(`${id ? 'Editar' : 'Crear'} ${names[collection]}`, {
       view: 'EntityForm',
       props: {
         collection,
-        item,
+        item: publicItem,
+        verification: auth.emailVerification,
         id,
         owners: activeOptions('owners'),
         vets: activeOptions('vets'),
@@ -1222,10 +1217,7 @@ export function startVeterinaryApplication(ui) {
       }
 
       case 'recover': {
-        const result = auth.recover(data);
-        if (result === 'updated') { login(); toast('Contraseña actualizada correctamente.'); }
-        else if (result) recoverScreen();
-        break;
+        throw new Error('La recuperación se realiza desde Usuarios con asistencia de administración.');
       }
 
       case 'settings': {
@@ -1305,7 +1297,7 @@ export function startVeterinaryApplication(ui) {
         } break; }
 
       case 'reset-password':
-        if (auth.resetPassword(form.dataset.id, data)) { close(); toast('Contraseña restablecida.'); }
+        if (auth.resetPassword(form.dataset.id, data)) { close(); renderContent(); toast('Contraseña restablecida.'); }
         break;
     }
   }
@@ -1332,8 +1324,7 @@ export function startVeterinaryApplication(ui) {
         break;
 
       case 'recover':
-        state.recovery = null;
-        recoverScreen();
+        toast('Para recuperar tu contraseña, contactá a la administración de la veterinaria.');
         break;
 
       case 'show-password': {
@@ -1357,6 +1348,7 @@ export function startVeterinaryApplication(ui) {
       }
 
       case 'logout':
+        auth.clearVerification();
         state.user = null;
         selectedPet = null;
         agendaDate = today();
@@ -1829,10 +1821,12 @@ export function startVeterinaryApplication(ui) {
         break;
 
       case 'reset-password':
-        if (isAdmin()) {
+        if (canManageAccount(find('users', id))) {
+          auth.clearVerification();
+          const { password, ...account } = find('users', id);
           modal(
-            'Restablecer contraseña (simulado)',
-            { view: 'ResetPasswordForm', props: { accountId: id, onAction: runAction } }
+            'Recuperar contraseña (simulado)',
+            { view: 'RecoveryView', props: { account, verification: auth.emailVerification, direct: state.user.role === 'superadmin', onAction: runAction } }
           );
         }
         break;
@@ -1883,7 +1877,7 @@ export function startVeterinaryApplication(ui) {
     const input = event.target;
     if (input.dataset?.digits) input.value = input.value.replace(/\D/g, '').slice(0, Number(input.dataset.digits));
     if (input.hasAttribute?.('data-person-name')) input.value = input.value.replace(/[^\p{L}\p{M} '\u2019-]/gu, '');
-    if (input.hasAttribute?.('data-phone')) input.value = input.value.replace(/[^\d+ ()-]/g, '');
+    if (input.hasAttribute?.('data-phone')) input.value = limitPhoneInput(input.value);
 
     if (event.target.id === 'list-search') {
       query = event.target.value;
@@ -1986,7 +1980,7 @@ export function startVeterinaryApplication(ui) {
   window.addEventListener('storage', onStorage);
 
   const { permissions, storage, people, agenda, clinical, tickets, entities, auth, administration } = createServices({ state, onError: toast, lockedRole: LOCKED_ROLE });
-  const { isAdmin, canPet, mayEdit, canUsePersonalAgenda } = permissions;
+  const { isAdmin, canPet, mayEdit, canUsePersonalAgenda, canManageAccount } = permissions;
   const { withDataLock, load, ensureSuperadmin } = storage;
   const { activeOptions, find, label, pets } = people;
   const { ownerCalItems, personalAgendaEntries, personalAgendaEntry, reminderList } = agenda;

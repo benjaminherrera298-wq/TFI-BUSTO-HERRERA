@@ -1,6 +1,6 @@
 # Arquitectura y defensa del TFI Veterinaria
 
-El sistema es una aplicación de navegador con Vue 3. Tiene 23 vistas, 37 componentes reutilizables y servicios JavaScript organizados por funcionalidad. La base de trabajo está en memoria y se guarda como JSON en `localStorage`. Esta guía describe el código actual; los resultados y la evidencia seleccionada están en la [verificación del sistema](verificacion.md).
+El sistema es una aplicación de navegador con Vue 3. Tiene 23 vistas, 39 componentes reutilizables y servicios JavaScript organizados por funcionalidad. La base de trabajo está en memoria y se guarda como JSON en `localStorage`. Esta guía describe el código actual; los resultados y la evidencia seleccionada están en la [verificación del sistema](verificacion.md).
 
 ## Cómo se inicia y actualiza la interfaz
 
@@ -114,10 +114,12 @@ Hay reglas heredadas que conviene conocer al defender el proyecto: `mayEdit` per
 
 `authService.js` verifica credenciales, cuenta activa y perfil vinculado activo. `App.vue` interpreta `?rol=...` para restringir el acceso de una página. Si otra pestaña desactiva la cuenta o su perfil, o cambia el rol de una página restringida, el coordinador cierra la sesión y el diálogo abierto.
 
+Para cuentas, `canManageAccount` limita al administrador a propietarios y veterinarios, y permite al superadministrador gestionar los cuatro roles. `EmailVerification.vue` muestra los estados pendiente, verificado, incorrecto y vencido; usa las operaciones de `authService.js`, que conserva un único código temporal vinculado al correo, operación, rol y administrador. No crea otra base ni guarda cuentas incompletas. El código vence a los 10 minutos y reenviarlo reemplaza el anterior. `PasswordFields.vue` reutiliza la contraseña nueva, confirmación y visibilidad. La recuperación se abre desde Usuarios o Veterinarios; exige verificar el correo registrado, salvo el restablecimiento directo del superadministrador. No se entregan contraseñas anteriores a esos formularios.
+
 ## Limitaciones actuales
 
 - **Almacenamiento local:** los datos pertenecen al navegador y al origen que sirve la aplicación. Cambiar el dominio o puerto, usar otro perfil o dispositivo no comparte la base. No existe almacenamiento centralizado ni sincronización de equipo mediante servidor.
-- **Acceso de demostración:** las contraseñas se comparan y almacenan localmente, y el código `123456` de recuperación es simulado. No hay verificación real por correo ni autenticación segura de servidor. El sistema está preparado para datos ficticios de un TFI.
+- **Acceso de demostración:** las contraseñas se comparan y almacenan localmente. Las altas y recuperaciones muestran un código generado en un buzón simulado; no comprueban la propiedad real del correo. Las cuentas nuevas y contraseñas restablecidas requieren al menos 8 caracteres, confirmación y rechazo de contraseñas comunes; las credenciales anteriores se conservan. La configuración inicial mantiene su código fijo de prueba. No hay autenticación segura de servidor; se utilizan datos ficticios.
 - **QR local:** `services/qrService.js` genera el símbolo real con `qrcode`; `QrSymbol.vue` lo representa y la descarga utiliza la misma matriz. `qrScanner.js` utiliza `@zxing/browser` para cámara e imágenes y libera los recursos al cerrar. Se conservan los códigos de cinco dígitos, identificadores y enlaces `#qr=...`. El contenido no incluye datos privados ni un dominio definitivo. Un enlace identifica un registro de la base disponible en ese navegador; no transporta sus datos a otro dispositivo.
 - **Sin backend ni MySQL:** los servicios actuales son funciones ejecutadas en el navegador. No hay API, consultas SQL ni conexión a MySQL implementadas.
 

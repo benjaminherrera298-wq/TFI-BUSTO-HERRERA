@@ -60,6 +60,12 @@ function session(t, { lockedRole = null } = {}) {
   const submit = target => handlers.get('submit')({ target, preventDefault() {} });
   return {
     form, submit, otherError, messages, views, nodes,
+    data: () => JSON.parse(store.get(STORAGE_KEY)),
+    async click(action, id = '') {
+      const target = { dataset: { action, id }, closest() { return this; } };
+      handlers.get('click')({ target });
+      await Promise.resolve();
+    },
     async login(role) { await submit(form('login', { email: role + '@example.com', password: '123456' })); },
     update(callback) {
       const data = JSON.parse(store.get(STORAGE_KEY));
@@ -89,6 +95,49 @@ test('un formulario sin región de error utiliza la notificación', async t => {
   await app.submit(app.form('login', { email: 'admin@example.com', password: 'incorrecta' }, null));
   assert.match(app.messages.at(-1), /credenciales/);
   assert.equal(app.otherError.textContent, 'Mensaje de otro formulario');
+});
+
+test('la recuperación integrada verifica la cuenta seleccionada y renueva su estado en Usuarios', async t => {
+  const app = session(t);
+  app.update(data => { data.users.find(account => account.id === 'owner').emailVerified = false; });
+  await app.login('admin');await app.click('nav', 'users');
+  const rows = () => app.views.filter(view => view.name === 'UsersView').at(-1).props.rows;
+  assert.equal(rows().find(row => row.account.id === 'owner').account.emailVerified, false);
+  assert.ok(rows().every(row => !Object.hasOwn(row.account, 'password')));
+  await app.click('reset-password', 'owner');
+  const { props } = app.views.at(-1).props.body;
+  assert.equal(props.direct, false);assert.equal(Object.hasOwn(props.account, 'password'), false);
+  const context = { purpose: 'reset', id: 'owner' };
+  const sent = props.verification.request(context);
+  props.verification.verify(context, sent.code);
+  const form = app.form('reset-password', { password: 'ClaveNueva!8', confirm: 'ClaveNueva!8' });
+  form.dataset.id = 'owner';
+  await app.submit(form);
+  assert.equal(form.error.textContent, '');
+  assert.equal(app.nodes.get('modal').open, false);
+  assert.equal(rows().find(row => row.account.id === 'owner').account.emailVerified, true);
+  assert.equal(app.data().users.find(account => account.id === 'owner').password, 'ClaveNueva!8');
+  assert.equal(props.verification.status(context), null);
+});
+
+test('el coordinador bloquea recuperaciones públicas, cambios administrativos y códigos de diálogos cerrados', async t => {
+  const app = session(t);
+  const publicForm = app.form('recover', { contact: 'owner@example.com', code: '123456' });
+  await app.submit(publicForm);assert.match(publicForm.error.textContent, /asistencia de administración/);
+  await app.login('admin');await app.click('nav', 'users');
+  const before = app.views.length;
+  await app.click('reset-password', 'super');assert.equal(app.views.length, before);
+  await app.click('reset-password', 'owner');
+  const { verification } = app.views.at(-1).props.body.props;
+  const context = { purpose: 'reset', id: 'owner' };
+  const sent = verification.request(context);verification.verify(context, sent.code);
+  await app.click('close');
+  const form = app.form('reset-password', { password: 'ClaveNueva!8', confirm: 'ClaveNueva!8' });
+  form.dataset.id = 'owner';
+  await app.submit(form);assert.match(form.error.textContent, /Verificá/);
+  form.dataset.id = 'super';
+  await app.submit(form);assert.match(form.error.textContent, /permiso/);
+  assert.ok(app.data().users.every(account => account.password === '123456'));
 });
 
 test('la sincronización cierra la sesión y el diálogo si se inhabilita un perfil vinculado', async t => {

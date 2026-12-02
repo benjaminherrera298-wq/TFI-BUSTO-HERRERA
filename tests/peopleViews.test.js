@@ -104,12 +104,12 @@ test('los nueve formularios de entidades conservan campos y restricciones nativa
   const expected = {
     pets: ['name', 'species', 'breed', 'sex', 'birth', 'weight', 'color', 'photo', 'ownerId', 'observations'],
     owners: ['name', 'dni', 'phone', 'email', 'address'],
-    vets: ['name', 'license', 'specialty', 'serviceIds', 'email', 'password'],
+    vets: ['name', 'license', 'specialty', 'serviceIds', 'email'],
     services: ['name', 'duration', 'description', 'vetIds'],
     schedules: ['vetId', 'serviceId', 'day', 'start', 'end', 'duration'],
     products: ['name', 'category', 'description', 'price', 'stock', 'photo'],
     notices: ['title', 'date', 'message', 'expires', 'active'],
-    users: ['name', 'email', 'password', 'phone', 'role', 'vetId', 'ownerId', 'ownerDni', 'ownerAddress'],
+    users: ['name', 'email', 'phone', 'role', 'vetId', 'ownerId', 'ownerDni', 'ownerAddress'],
     reminders: ['petId', 'title', 'category', 'date']
   };
   for (const [collection, fields] of Object.entries(expected)) {
@@ -117,12 +117,17 @@ test('los nueve formularios de entidades conservan campos y restricciones nativa
     assert.match(html, new RegExp(`data-form="entity" data-id="${collection}:"`));
     for (const name of fields) assert.ok(html.includes(`name="${name}"`), `${collection}: ${name}`);
     assert.match(html, /data-form-error(?:="")? class="error" role="alert"/);
-    assert.match(html, /type="submit">Guardar/);
+    assert.match(html, /type="submit"[^>]*>Guardar/);
+    if (['users', 'vets'].includes(collection)) {
+      assert.match(html, /Correo pendiente/);
+      assert.doesNotMatch(html, /name="password"/);
+      assert.match(html, /type="submit" disabled/);
+    }
   }
   const ownerHtml = await markup(EntityForm, formProps({ collection: 'owners' }));
   assert.match(ownerHtml, /data-person-name/);
   assert.match(ownerHtml, /data-digits="9"/);
-  assert.match(ownerHtml, /data-phone/);
+  assert.match(ownerHtml, /name="phone"[^>]*data-phone[^>]*maxlength="40"[^>]*title="De 6 a 20 dígitos/);
   const product = await markup(EntityForm, formProps({ collection: 'products' }));
   assert.match(product, /name="price"[^>]*max="1000000000"/);
   const petHtml = await markup(EntityForm, formProps());
@@ -136,7 +141,8 @@ test('el formulario conserva contraseñas vacías al editar y habilita los vínc
   const before = structuredClone(item);
   const html = await markup(EntityForm, formProps({ collection: 'users', item, id: 'user-one' }));
   assert.doesNotMatch(html, /no-debe-aparecer/);
-  assert.match(html, /Nueva contraseña \(vacío conserva la actual\)/);
+  assert.doesNotMatch(html, /name="password"/);
+  assert.match(html, /Para cambiarla usá Recuperar contraseña/);
   assert.match(html, /data-role-link="owner" hidden/);
   assert.match(html, /name="ownerId" disabled/);
   assert.doesNotMatch(html, /name="vetId" disabled/);
