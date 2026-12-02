@@ -10,3 +10,7 @@ Thumbs.db
 /reports/audit-system-latest.json
 
 .migration-final/
+
+.env
+.env.*
+!.env.example

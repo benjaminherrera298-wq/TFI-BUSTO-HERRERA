@@ -15,9 +15,9 @@ git diff --check
 
 En PowerShell se puede utilizar `npm.cmd` si la política de Windows bloquea `npm.ps1`. No es necesario modificar esa política ni instalar otras bibliotecas.
 
-| Control después de integrar el QR real | Resultado |
+| Control después de preparar el correo de servidor | Resultado |
 | --- | --- |
-| Pruebas de Node | 146 aprobadas, 0 fallos |
+| Pruebas de Node | 187 aprobadas, 0 fallos |
 | Regresiones | Cuatro scripts correctos; auditoría 32 PASS, 0 FINDING, 0 HARNESS_ERROR |
 | Compilación de producción | Correcta con el cargador nativo configurado en `package.json` |
 | Espacios y enlaces de documentación | Sin errores |
@@ -25,6 +25,8 @@ En PowerShell se puede utilizar `npm.cmd` si la política de Windows bloquea `np
 Las pruebas se conservan en `tests/` y `scripts/`. Cubren roles, validaciones, fechas e importes, relaciones de registros, agenda por cuenta, guardado conjunto de atenciones, tickets pagados, restauración ante errores de almacenamiento, formularios, eventos y desmontaje Vue. El reloj de la regresión de agenda es fijo; también se comprobaron Buenos Aires y Kiritimati y los límites de un año bisiesto.
 
 Las pruebas de componentes compilan los `.vue` reales y usan renderizado SSR o nodos en memoria. No reproducen por sí solas el CSS ni la validación nativa del navegador. Los títulos de algunos escenarios de auditoría describen errores antiguos: `PASS` significa que la comprobación pasó, no que el error siga presente.
+
+La preparación de Brevo agrega 23 pruebas con API interceptada y repositorio transaccional ficticio: permisos desde sesión de servidor, códigos de un uso, vencimiento, intentos, reenvíos, concurrencia y errores sin secretos. No se contactó a Brevo ni se probó persistencia real. La conexión pendiente está descrita en [server/README.md](../server/README.md); el frontend continúa en demostración. Los módulos y variables privadas de correo no aparecen en el bundle de producción.
 
 ## Evidencia de navegador conservada
 
@@ -38,6 +40,8 @@ Las ejecuciones anteriores usaron Chrome headless 157, Playwright, cuentas ficti
 Los JSON mantienen los resultados originales de las ejecuciones de navegador y el hash de su archivo de origen. Las rutas `source` son referencias históricas a carpetas temporales retiradas, no dependencias que deban existir para ejecutar el proyecto.
 
 La integración de QR agrega pruebas de generación y decodificación con ZXing, descarga, lectura de imágenes, códigos anteriores, permisos y liberación de cámara. En Chrome se utilizan una cámara virtual y permisos reales del navegador; no se certifican una cámara física, otros navegadores ni impresión física. La vista de configuración inicial tiene pruebas de componentes, pero el inicio normal carga automáticamente la demostración y no se forzó otro comportamiento para recorrerla. El almacenamiento local y la ausencia de backend están explicados en la arquitectura.
+
+El flujo de cuentas agrega pruebas de permisos, códigos ligados a la operación y al administrador, vencimiento, reenvío, contraseñas comunes, confirmación, guardado único y restauración si falla la persistencia. Chrome headless con Playwright completó 29 comprobaciones en contextos aislados: altas de propietario, veterinario y administrador, recuperación asistida y directa, estados de correo, visibilidad, navegación, acceso por rol y persistencia. Incluye la actualización inmediata de Usuarios al habilitar una cuenta pendiente. No hubo errores JavaScript ni advertencias Vue. El buzón y los códigos son simulados; no se prueba envío real de correo ni seguridad de servidor. Se conservaron los cambios pendientes del límite de teléfono y se comprobó su funcionamiento.
 
 ## Qué se conservó y qué se retiró
 

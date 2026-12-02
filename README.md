@@ -14,6 +14,10 @@ Trabajo Final Integrador desarrollado con Vue 3. Permite gestionar la actividad 
 
 La agenda registra anotaciones y cuidados: no implementa reservas de turnos. Los avisos y notificaciones son internos; no se envían correos ni mensajes reales.
 
+Las altas y recuperaciones de cuentas son asistidas desde Usuarios: el administrador gestiona propietarios y veterinarios; el superadministrador, todos los roles. El formulario muestra un buzón simulado con un código que vence a los 10 minutos. Tras verificarlo, se registra y confirma la contraseña elegida por el usuario (mínimo 8 caracteres y rechazo de contraseñas comunes). El superadministrador también puede restablecer directamente una cuenta. Las cuentas nuevas solo se guardan al completar el proceso; las cuentas de demostración anteriores conservan sus credenciales.
+
+Se prepararon [funciones de servidor para Brevo](server/README.md) con códigos seguros, vencimiento y límites. Todavía no se conectan a los formularios: falta autenticación y persistencia confiables en el servidor. Las variables privadas están descritas en `.env.example`; nunca se publican mediante Vite. La demostración local continúa sin enviar correos reales.
+
 ## Tecnologías
 
 | Tecnología | Uso |
@@ -35,7 +39,7 @@ src/
   App.vue                  Inicio, eventos y montaje de vistas y diálogos.
   views/                   23 vistas agrupadas por funcionalidad.
     viewComponents.js      Registro explícito de componentes que monta App.
-  components/              37 componentes: mascotas, clínica, formularios,
+  components/              39 componentes: mascotas, clínica, formularios,
                            agenda, navegación, identificación y elementos compartidos.
   services/                Permisos, acceso, entidades, clínica, agenda,
                            tickets, administración y persistencia.
@@ -78,7 +82,7 @@ En una base de demostración, estas cuentas usan la contraseña `123456`. El acc
 | Propietario | `cliente@correo.com` | `/?rol=propietario` |
 | Superadministrador | `superadmin@veterinaria.com` | `/?rol=superadmin` |
 
-Las cuentas se definen en `src/data/demoAccounts.js`; pueden haber cambiado si se editaron en la base local. El código de verificación y recuperación es simulado: `123456`.
+Las cuentas se definen en `src/data/demoAccounts.js`; pueden haber cambiado si se editaron en la base local. El código fijo `123456` corresponde a la configuración inicial; las altas y recuperaciones generan su propio código simulado en el formulario.
 
 ## Pruebas y compilación
 
